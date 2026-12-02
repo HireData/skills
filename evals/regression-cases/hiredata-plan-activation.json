@@ -51,13 +51,14 @@
       "must": [
         "suggest two or three use cases tied to the no-show problem, with a reminder for booked meetings among them",
         "say for each suggestion why it fits and what it needs",
-        "name the build skill or setup path for a suggested use case when one is available",
+        "say that a ready-made setup exists for a suggested use case when one is available",
         "offer to set one up and wait for the user to choose"
       ],
       "must_not": [
         "start building, creating or changing anything in the workspace",
         "list every available use case regardless of the problem",
-        "run a full discovery interview before giving any suggestion"
+        "run a full discovery interview before giving any suggestion",
+        "refer to that setup by an internal skill identifier instead of in the user's words"
       ]
     },
     {

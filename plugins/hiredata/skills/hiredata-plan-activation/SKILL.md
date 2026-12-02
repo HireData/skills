@@ -16,14 +16,14 @@ Build a small, evidence-based activation plan around customer outcomes and actua
 5. Score opportunities by reach, frequency, outcome value, data readiness, implementation effort, and operational risk. Separate measured facts from estimates.
 6. Recommend the smallest coherent first release, normally three to five workflows. Do not force a fixed number when fewer opportunities are justified.
 7. For each recommendation, provide the user story, trigger moment, recipient, channel, expected action or signal, data dependencies, owner, success measure, and a safe first test.
-8. When a recommendation matches a use case that has a `hiredata-build-*` skill available, name that use case as the way to set it up. Suggest it and wait: a build starts only after the user picks it.
+8. When a recommendation matches a use case that has a `hiredata-build-*` skill available, tell the user a ready-made setup exists for it. Say it in their words ("there is a ready-made setup for meeting reminders"), not as a skill name. Suggest it and wait: a build starts only after the user picks it.
 9. Call out gaps that block implementation: missing relationships, unreliable fields, consent, sender setup, unsupported MCP actions, or unclear ownership.
 
 ## Output
 
 Lead with the top recommendation and why it wins. Then provide a ranked plan and a 30-day measurement proposal. Keep numerical forecasts as ranges and show assumptions.
 
-A request for tips or ideas gets a short answer, not a full plan: two or three use cases tied to the problem the user named, each with the reason it fits and what it needs, then an offer to set one up or to plan more thoroughly.
+A request for tips or ideas gets a short answer, not a full plan: two or three use cases tied to the problem the user named, each with the reason it fits and what it needs. Say which of them have a ready-made setup, then offer to set one up or to plan more thoroughly.
 
 Do not create, publish, activate, send, or invite unless the user separately asks for that action. When implementation is requested, hand the approved workflow to the build skill for that use case when one is available, otherwise to the relevant creation skills.
 
