@@ -53,7 +53,7 @@ plugins/hiredata/skills/   Installable, self-contained skills, named by family
 catalog/use-cases.json     One row per use case: slug, website, build skill, templates, scan findings, intake, library, per-ATS reference and video
 .agents/plugins/           Repo marketplace for ChatGPT and Codex
 .claude-plugin/            Repo marketplace for Claude
-evals/                     Stable behavioral regression cases and rubric
+evals/                     Behavioral regression cases (one file per skill) and rubric
 scripts/validate_repo.py   Dependency-free structural and eval validation
 CONTRIBUTING.md            Contribution and quality requirements
 INSTALL.md                 Plugin and MCP connection instructions
