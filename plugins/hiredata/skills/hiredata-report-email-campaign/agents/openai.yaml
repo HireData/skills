@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Report Email Campaign"
+  short_description: "Who read, who clicked and who to follow up after one email campaign"
+  default_prompt: "Use $hiredata-report-email-campaign to make a report of the campaign we sent last week: who read it, who clicked, and who we should call first."
