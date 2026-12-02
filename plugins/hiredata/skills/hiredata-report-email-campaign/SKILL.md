@@ -94,7 +94,8 @@ never drop it silently.
 Hotmail have a handful; lists of clients at companies can be mostly scanners. Say which kind of
 list it is when you present the numbers.
 
-Examples from the first campaigns this skill was run on:
+Examples from the first campaigns this skill was run on. They show the patterns to look for;
+never quote their numbers to a user or put them in a report, not even "for context":
 
 - Partner mail to 174 agencies: one recipient "clicked" 4 times on 2 links 6 to 9 seconds after
   delivery and never opened. Real result: 2 clicks instead of 3.
