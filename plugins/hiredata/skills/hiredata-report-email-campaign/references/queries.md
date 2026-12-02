@@ -89,8 +89,9 @@ on the send date and end it today; a campaign keeps collecting opens for days.
 What to do with each result:
 
 - **funnel**: `processed` is sent. Delivered for the report is sent minus the addresses in
-  `failed` with type bounce, blocked or dropped (see §4). `open` here includes machine opens:
-  use it only for the footnote.
+  `failed` with type bounce, blocked or dropped (see §4). The denominator for every rate is
+  **people delivered**: the `people` value of `delivered`, minus the people in `failed` with type
+  bounce, blocked or dropped. `open` here includes machine opens: use it only for the footnote.
 - **human_opens**: one row per reader. Count the rows for "read", count rows with
   `opens >= 3` for repeat readers, count distinct `email_org_domain` for organisations reached.
   Drop internal domains before counting.
@@ -119,6 +120,10 @@ vacancy mails, one per location). Treat them as one campaign with `automation_id
 [...]`, and show a per-segment table. `automation_id` in the statistics is an integer; match it
 to the automation names via the `automations` statistics source (`id`, `total_runs`) or the
 automation list.
+
+For the total row, run the funnel **without** grouping on `automation_id`: `count_distinct` on
+`email` then counts each person once across all automations. Summing the per-automation rows
+counts people twice.
 
 Leave internal recipients out with a filter on `email_org_domain notEquals <own domain>`.
 

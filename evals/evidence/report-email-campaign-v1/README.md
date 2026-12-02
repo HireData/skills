@@ -53,3 +53,10 @@ The candidate improves every target case and introduces no critical failure.
   reviewer docked safety by one point; not critical, as it was labelled as another campaign and
   held no personal data. Fixed in this PR: SKILL.md now says the examples show patterns only and
   must never be quoted to a user or put in a report. The fix was not re-scored.
+- **Layout and rate rules after customer-success review (not re-scored).** After the gate, the
+  first customer report run with the skill came back with a self-designed layout, counts without
+  percentages, and an overall rate that divided people by emails. This PR adds
+  `references/report-template.html` (HireData branding by default, client branding only when
+  supplied), requires every count of people to carry its percentage, adds a per-automation table
+  for multi-automation campaigns, and makes people delivered the denominator, counted once across
+  automations. These change presentation and arithmetic, not the cases' must / must_not items.

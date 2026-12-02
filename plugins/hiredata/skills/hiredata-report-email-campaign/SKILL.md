@@ -30,7 +30,9 @@ works from the next morning.
 5. **Build the segments** (below) and the follow-up list.
 6. **Check what happens next.** Read the automation's schedule. A campaign automation that is
    still active will send again; say when, and flag it if that date is a weekend or holiday.
-7. **Write the report** using [references/report-structure.md](references/report-structure.md),
+7. **Write the report** from [references/report-template.html](references/report-template.html)
+   following [references/report-structure.md](references/report-structure.md): HireData branding
+   unless the user supplies the client's, and every count of people with its percentage. Write it
    in the language of the person asking, unless they want it in the recipient's language.
 8. **Preview before it goes anywhere.** The report contains names and email addresses. Show it
    to the requester first and never send it on their behalf without an explicit yes.
@@ -41,14 +43,16 @@ works from the next morning.
 |---|---|---|
 | Sent | Unique emails processed for external recipients | – |
 | Delivered | Sent minus bounced, blocked and dropped | Sent |
-| Read (human opens) | People with at least one open that is not machine, MPP or bot | Delivered |
-| Clicked | People with at least one human click | Delivered |
+| Read (human opens) | People with at least one open that is not machine, MPP or bot | People delivered |
+| Clicked | People with at least one human click | People delivered |
 | Repeat reader | Read the email 3 times or more | – |
 | Warm lead | Human clicker, or repeat reader | – |
 | Organisations reached | Distinct `email_org_domain` among readers | Distinct domains delivered |
 | **Bot activity** | Opens and clicks by machines: Apple Mail and other automatic opens, platform-flagged bots, and burst clicks by mail scanners (see *Bots*) | Shown as counts, next to the human numbers |
 
-Always report rates against **delivered**, never against sent, and say so.
+Always report rates against **people delivered**, never against sent and never against a count
+of emails, and say so. When a campaign spans several automations, one person can get several
+emails: count distinct people for the total, or the rate comes out too low.
 
 **Bot activity is always shown, never hidden.** Every report has a visible "Bot activity" part:
 the human numbers are the headline, and right next to them the bot opens and bot clicks, so the

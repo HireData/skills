@@ -1,8 +1,22 @@
 # Report structure
 
-The reference is the first report this skill was built from: a partner campaign to agencies,
-six A4 pages, sent to the partner after the campaign. Keep the order; shorten or drop pages for a
-small campaign.
+Build every report from [report-template.html](report-template.html): fill the placeholders,
+repeat the marked blocks, delete the optional blocks that do not apply. Do not design a new
+layout. Keep the order below; shorten or drop pages for a small campaign.
+
+## Rules for every page
+
+- **HireData branding by default**: the logo in the template, teal `#00A0AE` for read, orange
+  `#F07B2B` for clicked, navy `#0F132F` for text, Inter. Use the client's branding only when the
+  user asks for it and supplies the logo and colours; then swap those four values and keep the
+  layout.
+- **A count of people always comes with its percentage, and a percentage with its count**, in
+  the tiles, the headline table and every per-segment row. "542 readers" alone or "34.4%" alone
+  is not enough.
+- **Divide people by people.** A read or click rate is people who read or clicked divided by
+  people delivered, at the same level: per row, the people delivered by that automation; for the
+  total, distinct people delivered across all of them. Never divide people by emails: when some
+  people receive several automations, that understates the rate.
 
 ## Page 1 · The result
 
@@ -10,14 +24,19 @@ small campaign.
   readers at 56 agencies, 2 clicked through". Not "Campaign report".
 - One line of context: who sent what, when, through which automation, and who is left out
   (internal and test addresses).
-- **Four number tiles**: Sent, Delivered (with % of sent), Read (with % of delivered and the
-  number of organisations), Clicked (with % of delivered). Read and Clicked are people only.
+- **Four number tiles**, percentage large and the count of people under it: Delivered (% of
+  sent), Read (% of people delivered, plus the number of organisations), Clicked (% of people
+  delivered, plus the share of readers who clicked), Unsubscribed (% of people delivered, plus
+  spam complaints). Read and Clicked are people only.
 - **Bot activity line** directly under the tiles, in a muted colour, for example: "Bot activity:
   400 automatic opens and 417 scanner clicks, not counted above. Including bot activity: 1,229
   opens, 537 clicks." These totals should match the HireData app.
-- **Funnel bar** from delivered to read to clicked, with the bot share of opens and clicks as a
-  hatched or grey extension of the read and clicked bars, labelled "Bot activity".
-- **Timing chart**: first open per person, in the buckets from queries.md §3.
+- **Campaign sent by several automations** (one per branch, survey or segment): a table with one
+  row per automation: delivered, read and clicked, each with a bar, the percentage and the count
+  of people; the highest rate per column in colour; a total row that counts each person once, with
+  a note saying so. Add one extra column when it matters, such as form completions.
+- **Campaign sent by one automation**: a timing table of first opens per person, in the buckets
+  from queries.md §3, each bucket with count and percentage.
 - Two blocks side by side, visibly different:
   - **What the numbers show**: facts only, 4 to 6 bullets.
   - **Our reading and proposal**: interpretation and next steps, labelled as such.
@@ -53,7 +72,7 @@ where they went. Follow-up lists (clickers, repeat readers) use only the empty r
 
 ## Format
 
-- A4, generous white space, one accent colour for "read" and a second for "clicked".
+- A4, generous white space, laid out by the template.
 - Footer on every page: who the report is for, and the data timestamp ("Data as of ... , local
   time").
 - Export to PDF when the environment can; otherwise deliver the HTML or the platform's report
