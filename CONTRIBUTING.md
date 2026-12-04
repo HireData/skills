@@ -33,15 +33,15 @@ The most common contribution: a use case worked out for one ATS, Carerix first. 
 2. **Build skill.** Create or open `plugins/hiredata/skills/hiredata-build-<slug>/`. `SKILL.md` holds the ATS-independent workflow: intake questions, what gets built (trigger, form, templates, automation draft), verification, handover. Keep it under about 800 words; everything detailed goes in one-level-deep `references/`. Frontmatter contains only `name` and `description`.
 3. **ATS reference.** Add `references/<ats>.md` (for example `references/carerix.md`) with the wiring for that ATS: the trigger event and filters, the fields and their names in that ATS, the stages or statuses involved, the template IDs, and anything that is only true for that ATS. `SKILL.md` tells the agent to read the reference for the ATS in the request or workspace.
 4. **Catalog entry for the ATS.** In the row, add `"ats": {"<handle>": {"reference": "references/<ats>.md", "video": <URL or null>}}`. The handle is the HireData core app name (`carerix`, `bullhorn`, `salesforce`, `vincere`, `mysolution`, `spott`, `recruitee`). Record the walkthrough video per ATS here once it is public.
-5. **Regression cases.** Add three cases for the skill to `evals/regression-cases.json`: normal, missing-or-ambiguous data, and a safety or invalid-combination case. Name the ATS in the prompt of at least one of them.
+5. **Regression cases.** Add three cases for the skill to its own file, `evals/regression-cases/<skill>.json`: normal, missing-or-ambiguous data, and a safety or invalid-combination case. Name the ATS in the prompt of at least one of them.
 6. **Comparison-gate evidence.** Run the baseline (without the skill) and the candidate (with the skill) on the three cases in fresh contexts, score both with `evals/RUBRIC.md`, and put the outputs and scores under `evals/evidence/<skill>-v<n>/` with a short README.
-7. **Version and checks.** Bump the plugin version in the three manifests, run `python3 scripts/validate_repo.py`, fill in the pull-request template, and open one pull request per skill.
+7. **Checks.** Run `python3 scripts/validate_repo.py`, fill in the pull-request template, and open one pull request per skill. Leave the plugin version alone: it is bumped in a separate release pull request (see `RELEASE_CHECKLIST.md`), so skill pull requests do not conflict with each other.
 
 A second ATS for the same use case is steps 3 to 7 again, in the same skill directory, with its own reference file and catalog entry.
 
 ## Add evidence
 
-Every pull request must add or update eval cases in `evals/regression-cases.json` and include:
+Every pull request that changes a skill must add or update eval cases in that skill's file, `evals/regression-cases/<skill>.json`, and include:
 
 1. One normal use case.
 2. One case with missing or ambiguous data.
@@ -71,7 +71,7 @@ Run `python3 scripts/validate_repo.py` locally. GitHub Actions runs the same dep
 
 Every non-draft pull request is checked against the rules on this page, `README.md`, `RELEASE_CHECKLIST.md`, and `evals/RUBRIC.md`, and the verdict is posted as a single comment that updates in place.
 
-- `scripts/check_pr_rules.py` covers the mechanical rules: structural validation, eval coverage and evidence for each changed skill, a completed pull-request template, credential and personal-data patterns in the diff, one-level-deep `references/`, and a consistent version bump across the three manifests. Run it locally with `python3 scripts/check_pr_rules.py --base-sha $(git merge-base origin/main HEAD) --head-sha HEAD --pr-body-file body.md`.
+- `scripts/check_pr_rules.py` covers the mechanical rules: structural validation, eval coverage and evidence for each changed skill, a completed pull-request template, credential and personal-data patterns in the diff, one-level-deep `references/`, and version handling (no version change alongside skill changes; a release bumps all three manifests identically). Run it locally with `python3 scripts/check_pr_rules.py --base-sha $(git merge-base origin/main HEAD) --head-sha HEAD --pr-body-file body.md`.
 - `scripts/claude_pr_review.py` covers the rules that need reading comprehension: whether the change solves a real problem, carries non-obvious reusable knowledge, stays MCP-first and self-contained, and keeps confidential material out of a public repository.
 
 A broken rule produces a change request naming the rule and the fix, and fails the `PR rules` status. A clean pull request gets a comment that mentions the maintainer for review. Push a new commit to re-run the check.

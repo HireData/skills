@@ -60,3 +60,10 @@ The candidate improves every target case and introduces no critical failure.
   supplied), requires every count of people to carry its percentage, adds a per-automation table
   for multi-automation campaigns, and makes people delivered the denominator, counted once across
   automations. These change presentation and arithmetic, not the cases' must / must_not items.
+- **Live runs.** The skill was also run on real campaigns through the MCP; totals, what the checks
+  caught and the resulting skill changes are in `live-runs.md`. The reports themselves hold
+  personal data and are not included.
+- **Case files moved.** After the repository split eval cases per skill, the three cases moved to
+  `evals/regression-cases/hiredata-report-email-campaign.json`. The normal case's prompt now names
+  the ATS ("from their Carerix connection"), as `CONTRIBUTING.md` requires; the must / must_not items
+  are unchanged and the case was not re-scored.
