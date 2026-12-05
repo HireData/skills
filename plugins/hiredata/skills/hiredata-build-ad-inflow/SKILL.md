@@ -20,7 +20,7 @@ Reuse settled choices. Confirm:
 
 ## Build the inactive draft
 
-Inspect library template 111, **Meta Lead Created to Job Application**, for the intake leg. Adapt an independent inactive copy when the source, identity rules, engine and ATS mappings fit. Otherwise build fresh. Inspect current node schemas and fields at each position. Use the trigger-creation skill when available.
+Find the current Meta lead-to-application library template (catalog entry 111) and inspect its intake steps. Adapt an independent inactive copy when the source, identity rules, engine and ATS mappings fit. Otherwise build fresh. Inspect current node schemas and fields at each position. Use `hiredata-create-triggers` when available, or validate the saved event, page and form selection directly.
 
 1. Resolve the advertised vacancy uniquely. Accept a form-name ID only after verifying its pattern and exact destination. Hold ambiguous or unavailable jobs.
 2. Resolve the candidate using an agreed exact identifier. An empty email lookup plus a phone linked to another identity needs reconciliation. A shared or recycled number cannot authorize a merge, contact change, duplicate candidate or WhatsApp opening. Route conflicting evidence to the agreed reviewer.
@@ -30,7 +30,7 @@ Inspect library template 111, **Meta Lead Created to Job Application**, for the 
 
 ## Screen the applicant
 
-After the application is confirmed, bind its ID, candidate ID and lead ID to one screening session. Use `hiredata-create-forms` for questions, stored answers and outcome rules, and `hiredata-create-whatsapp-templates` for the opening, locale and form association. When unavailable, inspect the settings through MCP. Verify opt-in, phone, suppression, sender, provider and customer approval before sending. Hold ineligible leads and suppress repeated openings on replay.
+After the application is confirmed, bind its ID, candidate ID and lead ID to one screening session. Use `hiredata-create-forms` for questions, stored answers and outcome rules, and `hiredata-create-whatsapp-templates` for the opening, locale and form association. Without those skills, inspect the form’s stored values and completion route, then check the template’s locale, variable mappings and link to that form. Verify opt-in, phone, suppression, sender, provider and customer approval before sending. Hold ineligible leads and suppress repeated openings on replay.
 
 On completion, verify the session and current candidate–application relationship. Map answers and outcome to the agreed fields or append-only notes on both records. Preserve recruiter changes. Distinguish missing answers, nonresponse and a negative outcome. Track each target by response identity and reconcile partial writeback before retrying.
 
@@ -38,4 +38,4 @@ On completion, verify the session and current candidate–application relationsh
 
 Preview mappings, branch outcomes and duplicate handling. Save the authorized inactive draft and reread its trigger, routes and settings. Exercise new and existing candidates, conflicting identifiers, different vacancies, replay and partial write recovery. Verify both ATS targets independently, including screening answers and outcomes.
 
-Run a supported synthetic dry run. A Meta Lead Created trigger scoped to one form can reject a dummy dry run before run creation: the generated event lacks the nested form ID used by that trigger. Check current support in the selected workspace. Preserve the form scope and record the error. Preview the original nodes and exercise supported mappings with an isolated fixture. Identify exactly which trigger and downstream effects were exercised. Return draft and result links, outstanding decisions and unsupported steps. Real outreach, activation and replay require authorization for those effects.
+Run a supported synthetic dry run. A Meta Lead Created trigger scoped to one form can reject a dummy dry run before run creation: see HD-2300. Check current support in the selected workspace. Preserve the form scope and record the error. Preview the original nodes and exercise supported mappings with an isolated fixture. Identify exactly which trigger and downstream effects were exercised. Return draft and result links and outstanding decisions. If a capability is missing, provide the executable flow design and field mappings, and identify which steps remain unexecuted. Real outreach, activation and replay require authorization for those effects.

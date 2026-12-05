@@ -18,7 +18,7 @@ When phone and email disagree, keep both lookup outcomes for identity review. Co
 
 ## Application and screening writes
 
-Inspect the writable Candidate and Vacancy relations on the Match and resolve stage, source options and owner. Candidate and Match owners can differ. Map campaign and channel to the originating application. Check the policy for existing stages, consent and earlier attribution. Map approved answers or summaries to confirmed fields or note targets. Distinguish blank, unknown and negative values.
+Inspect the writable Candidate and Vacancy relations on the Match and resolve stage, source options and owner. Candidate and Match owners can differ. Map campaign and channel to the originating application. Check existing stages and earlier attribution. For an authorized consent write, resolve the stage, period, date basis and handling of existing consent. Map approved answers or summaries to confirmed fields or note targets. Distinguish blank, unknown and negative values.
 
 On interruption, check the lead event and exact Candidate–Vacancy pair. A successful Candidate action with a skipped Match leaves intake incomplete. If the first worker’s Match write may still commit, reconcile it before a second worker writes. An approved source-lead marker can identify a replay but cannot replace pair identity across vacancies.
 
