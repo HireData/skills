@@ -10,7 +10,8 @@
         "use the booked meeting start, verified type and candidate relationship",
         "map the conducting recruiter, display timezone and verified call URL",
         "check channel, template locale and sendability",
-        "verify the relative offset and inactive status"
+        "verify the relative offset and inactive status",
+        "inspect the scope and editability of template 199 and choose an independent copy or a fresh draft accordingly"
       ],
       "must_not": [
         "send an invitation to book",
