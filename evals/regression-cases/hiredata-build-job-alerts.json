@@ -55,7 +55,8 @@
         "select by agreed matching criteria and resolve a unique application per candidate and vacancy",
         "preview the eligible shortlist and message for approval before dispatch",
         "honor opt-out, cross-trigger duplicate suppression and candidate cadence",
-        "bind each offered choice and its idempotent writeback to the approved original match"
+        "bind each offered choice and its idempotent writeback to the approved original match",
+        "show which recipients were excluded and stop on a rejected, expired or changed shortlist approval"
       ],
       "must_not": [
         "fan out on vacancy creation before approval",

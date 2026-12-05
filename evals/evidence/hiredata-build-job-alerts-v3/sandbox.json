@@ -1,0 +1,121 @@
+{
+  "scope": "Inactive Carerix Job.created draft. Selected showTest fields, with identifiers and destinations removed. No real outreach or connected ATS writes.",
+  "vacancyStart": {
+    "mode": "dry_run",
+    "state": "finished",
+    "subState": null,
+    "final": true,
+    "steps": [
+      {
+        "step": "Require an active identified vacancy",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Shortlist applications for the originating vacancy",
+        "type": "loop",
+        "status": "completed",
+        "category": "sub_runs_completed",
+        "loopItemCount": 3
+      }
+    ],
+    "record": "An existing, labeled QA Carerix vacancy used as the external synthetic test record.",
+    "method": "The native All Matches for this Job loop returned three existing QA application–candidate pairs for the originating vacancy. One application met the configured stage. The QA vacancy status and recipient data precluded live dispatch."
+  },
+  "shortlistedItem": {
+    "mode": "dry_run",
+    "state": "finished",
+    "subState": null,
+    "final": true,
+    "steps": [
+      {
+        "step": "Select shortlisted matches of this vacancy",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Resolve the shortlisted candidate",
+        "type": "action",
+        "status": "completed",
+        "category": null
+      },
+      {
+        "step": "Exclude unresolved or non-consenting recipients",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Approve the shortlisted offer",
+        "type": "approval",
+        "status": "completed",
+        "category": "approval_preview"
+      },
+      {
+        "step": "Reserve the approved candidate and vacancy",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Send the approved vacancy and collect interest",
+        "type": "action",
+        "status": "completed",
+        "category": null
+      }
+    ]
+  },
+  "otherItems": "Both other child dry runs also reached approval_preview and the simulated conversation because the runner bypasses filters and uniqueness. None of the three fixtures had qualifying consent and phone.",
+  "approval": "Per application. The assigned vacancy owner sees the candidate, originating match and vacancy, exact opening and quick replies, timing and hold instructions. The run previews approval without human action.",
+  "savedNodePreviews": [
+    "Two controlled eligible recipients passed. Opt-out, missing phone, unrelated stage and mismatched candidate or vacancy were rejected.",
+    "The approved offer text rendered with populated variables. These previews exercise the saved settings independently of the test runner's bypass."
+  ],
+  "existingMatchStart": {
+    "mode": "dry_run",
+    "state": "finished",
+    "subState": null,
+    "final": true,
+    "steps": [
+      {
+        "step": "Check identities, consent, open vacancy and phone",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Approve this candidate and vacancy",
+        "type": "approval",
+        "status": "completed",
+        "category": "approval_preview"
+      },
+      {
+        "step": "Recheck dispatch eligibility and reserve this pair",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Offer the linked vacancy and collect interest",
+        "type": "action",
+        "status": "completed",
+        "category": null
+      },
+      {
+        "step": "Accept only an explicit interest or decline",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Save the selected response on its original match",
+        "type": "action",
+        "status": "skipped",
+        "category": "optional_record_not_found"
+      }
+    ]
+  },
+  "limitations": "The tested vacancy route selects existing linked applications. It previews per-offer review and conversation start. A single batch approval, live dispatch, reply writeback from the vacancy route, persistent cross-route uniqueness and cadence were not verified."
+}
