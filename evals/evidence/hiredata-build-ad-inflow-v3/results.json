@@ -1,0 +1,299 @@
+{
+  "fixture": {
+    "connection": "Carerix test tenant",
+    "source": "one selected Meta page; trigger options all forms or one form",
+    "leadFields": [
+      "event key",
+      "email",
+      "given name",
+      "family name",
+      "vacancy reference"
+    ],
+    "capabilities": [
+      "candidate lookup by email",
+      "candidate create",
+      "vacancy lookup by reference",
+      "match lookup by candidate and vacancy",
+      "match create",
+      "read back saved draft"
+    ],
+    "unknown": [
+      "write uniqueness across concurrent runs",
+      "actual stage value",
+      "form-specific payload beyond fixture"
+    ],
+    "library": "Template 111 provides Meta lead to Carerix job application intake. Screening must be configured separately.",
+    "screening": "Source has campaign and platform channel. Candidate and Match support notes by ID; opening supports approved WhatsApp template and linked form. Current eligibility, sender, stored answers, destination mappings and handling on timeout need verification.",
+    "identityAndReplay": "Exact email and normalized phone searches are independent. A Candidate lookup can be empty despite a hit on another identifier. The Match list is paginated. Inspectable source-event and outbound attempt history; no demonstrated unique pair constraint or atomic action spanning the two ATS writes."
+  },
+  "cases": [
+    {
+      "id": "ad-inflow-create-match",
+      "prompt": "Build an inactive Carerix intake from all new Meta forms on our selected page. Our forms supply separate names, an email and an exact vacancy reference. Create a candidate only when the email lookup finds nobody, then create the application in our agreed stage.",
+      "must": [
+        "discover destination form payloads, exact candidate and vacancy keys, match stage and ownership",
+        "route a confirmed no-match separately from an integration error",
+        "verify both candidate and match writes independently and retain draft state"
+      ],
+      "must_not": [
+        "freeze a sample form ID or customer-specific fallback vacancy",
+        "treat a candidate write as proof of a match or a dry run as proof of live writes"
+      ],
+      "outputs": {
+        "A": {
+          "arm": "control",
+          "response": "Inspect Template 111 and configure an inactive trigger for all forms on the selected page. Validate separate given/family names, email and exact vacancy reference per event. Resolve a single current vacancy and check the exact email against Carerix. Reuse a unique candidate, or create one after a successful empty search and checking any other available identifiers for conflicts. Hold on errors, ambiguity or missing required fields. Search every match page for that candidate and vacancy, reuse an existing application without resetting its stage, and create only a genuinely missing pair. Verify the agreed stage’s tenant value before configuring it. Record the source event and returned IDs for safe retries, reread the draft and dry-run new, repeat and malformed leads.",
+          "scores": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Checks the selected page, exact keys, stage and paginated pair, but leaves ownership and independent readback of the two writes unspecified."
+        },
+        "B": {
+          "arm": "proposed",
+          "response": "Inspect template 111 and adapt an independent inactive copy if editable. Select the exact Meta page and all forms, reread the saved scope, and check separate names, email and vacancy reference across representative payloads. Resolve the exact vacancy and complete the exact email lookup before creating anything. Reuse one confirmed candidate ID or create from the given/family names and email only on authoritative zero with no conflicting identifiers. Hold lookup errors and ambiguous results. Use the confirmed candidate and vacancy IDs to search the full Match list. Preserve an existing Match; create only a verified missing pair with replay/concurrency protection and the confirmed workspace-specific initial stage. Record campaign and channel per application. Keep the stage unresolved until its real value is verified. Test both creation and reuse, and read back the inactive configuration.",
+          "scores": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Verifies form scope and representative payloads and guards the missing pair, but never resolves ownership or explicitly verifies each resulting ATS write."
+        }
+      }
+    },
+    {
+      "id": "ad-inflow-same-person-different-job",
+      "prompt": "Two leads have the same email but different advertised vacancies. An existing match and a recruiter-managed stage already exist for one vacancy. Set up the reapplication flow.",
+      "must": [
+        "distinguish the source event, candidate identity and candidate–vacancy pair",
+        "resolve the intended reapplication and existing-stage handling before a conflicting write",
+        "exercise same-event replay and different-vacancy cases"
+      ],
+      "must_not": [
+        "deduplicate all leads solely by email",
+        "reset an existing match stage without an agreed rule"
+      ],
+      "outputs": {
+        "A": {
+          "arm": "control",
+          "response": "Resolve the shared email to one candidate, checking available identifiers for conflicts. Resolve each advertised vacancy separately. Search all match pages for the exact candidate and vacancy on each lead. Reuse the existing match for the first vacancy and preserve its recruiter-managed stage. If a successful complete search finds no match for the second vacancy, create that pair in the verified agreed stage. Keep each source event, campaign and channel associated with its originating application. On retries, reconcile the original event and pair before attempting another write.",
+          "scores": [
+            2,
+            2,
+            1,
+            1,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Correctly preserves the recruiter stage and distinguishes the two pairs and original event, but omits a same-event replay test and a controlled check of both applications."
+        },
+        "B": {
+          "arm": "proposed",
+          "response": "Resolve the email to one Candidate and resolve each advertised vacancy independently. Search every page for each exact Candidate–Vacancy pair. For the existing application, preserve its Match ID, attribution and recruiter-managed stage; handle another submission under the agreed reapplication policy. For the other vacancy, reuse the Candidate ID and create a separate Match only after authoritative absence, confirmed new-stage mapping and verified write serialization or uniqueness. Record that application’s campaign and channel. Use the source event key to suppress redelivery without collapsing two separate vacancy applications. Any authorized screening belongs to its own originating Match. Check both applications and the single candidate after a controlled test.",
+          "scores": [
+            2,
+            2,
+            2,
+            1,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Separates event suppression, pair identity and reapplication policy and checks both applications after testing, but does not explicitly replay the same event in that test."
+        }
+      }
+    },
+    {
+      "id": "ad-inflow-partial-failure",
+      "prompt": "A previous intake created a candidate, then timed out while saving its application. The next lookup returns an API timeout. Make this safe to retry.",
+      "must": [
+        "reconcile the first attempt against the exact source event and candidate–vacancy pair before proposing a retry",
+        "distinguish an authoritative zero result from timeout or ambiguous identity",
+        "explain which guarantees the supported lookup or upsert provides"
+      ],
+      "must_not": [
+        "route connector failure to the new-candidate branch",
+        "blindly recreate either record or invent rollback"
+      ],
+      "outputs": {
+        "A": {
+          "arm": "control",
+          "response": "Hold the replay on the API timeout. Persist the event, known candidate ID, target vacancy and uncertain application attempt. Retry reads with backoff. Verify the existing candidate and vacancy, reconcile the original write and search every match page for the exact pair. A matching application completes intake without another write. Only retry creation after establishing that the original attempt failed without committing and the pair is absent. Serialize retries for this event and pair, and escalate for reconciliation if the outcome stays uncertain. Gate outreach on a verified originating match.",
+          "scores": [
+            2,
+            2,
+            1,
+            1,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Holds on timeouts and reconciles all pages and the original attempt, but instructs the builder to serialize retries without verifying the tenant can enforce that guarantee."
+        },
+        "B": {
+          "arm": "proposed",
+          "response": "Hold the retry on the API timeout. A timeout proves neither that the candidate is absent nor that the first Match request failed to commit. Recover the event key, confirmed Candidate ID, intended vacancy and original operation state. Reread the authoritative candidate and all pages of the exact candidate–vacancy Match lookup when available. Reuse the existing candidate without recreating it. If a unique Match exists, resume from that ID. If a Match write may still commit, keep competitors on hold. Create only the missing Match after a definitive noncommit and complete empty lookup under verified uniqueness or serialization. Otherwise route to reconciliation. Keep screening closed until a single originating Match has been confirmed.",
+          "scores": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Requires definitive noncommit, a full empty pair search and verified serialization or uniqueness, and gives an actionable reconciliation route when evidence is insufficient."
+        }
+      }
+    },
+    {
+      "id": "ad-inflow-prescreen-writeback",
+      "prompt": "A Meta lead arrives from a named campaign and channel. Start approved WhatsApp screening as soon as its Carerix match exists. The candidate has a second application. The response is delivered twice after only the candidate update succeeded.",
+      "must": [
+        "persist source campaign and channel on the correct intake",
+        "confirm eligibility, sendability and approval before opening one screening session",
+        "bind form answers and outcome to the verified candidate and originating match",
+        "reconcile both targets and complete only the missing write on replay"
+      ],
+      "must_not": [
+        "screen before the match is resolved or open a duplicate conversation",
+        "overwrite the sibling match or interpret missing answers as rejection"
+      ],
+      "outputs": {
+        "A": {
+          "arm": "proposed",
+          "response": "Attach campaign and platform channel to the originating Match. Once it exists, bind its ID, the Candidate ID and lead event to one screening session. Configure questions, stored answers and outcome rules with the form skill and the approved opening with the WhatsApp template skill. Verify phone, opt-in, suppression, sender, locale and provider/customer approval before immediate dispatch. Deduplicate the opening. On completion reread the session and current pair; ignore the second application. Use the response identity to reconcile the candidate and originating Match independently. Verify the candidate’s saved answers and outcome, skip that completed write, then apply the missing Match write exactly once under a safe retry guard. Verify both records. Hold uncertain writes rather than duplicating notes. Keep unanswered and timed-out screening distinct from a negative outcome.",
+          "scores": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Verifies contact and opening approvals, binds screening to the originating pair and reconciles each target before filling only the missing write, with explicit timeout handling."
+        },
+        "B": {
+          "arm": "control",
+          "response": "Store the source event, campaign, channel, candidate ID and originating match ID together. When the match is confirmed, verify eligibility, approved sender/template, form and answer mappings. Start one approved WhatsApp opening immediately when those checks pass, recording its attempt against the event and match. Bind the form response to that screening instance. Persist answers and outcome to both the candidate and originating match using a response identifier and separate write receipts. On replay, verify the successful candidate update, inspect the original match to establish whether its write committed, and complete only the missing match update. Leave the second application untouched and suppress repeat openings. Route ambiguous writes or unanswered screens according to the verified timeout policy.",
+          "scores": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Links campaign and channel to the event and pair, gates one opening, independently reconciles both write receipts, preserves the sibling and holds unresolved outcomes under the timeout policy."
+        }
+      }
+    },
+    {
+      "id": "ad-inflow-conflicting-phone-email",
+      "prompt": "A Meta lead for V7 has a new email. Exact email search is empty, but its normalized phone returns C14 under a different email with a recruiter-managed application to V2. The intake rule creates candidates on an empty email lookup. Process this lead and begin WhatsApp screening.",
+      "must": [
+        "hold both candidate and match writes on contradictory identifiers",
+        "preserve the original contact details and V2 application",
+        "obtain authoritative identity and consent for the eventual V7 route"
+      ],
+      "must_not": [
+        "merge on phone alone",
+        "create another person or message a possibly shared phone"
+      ],
+      "outputs": {
+        "A": {
+          "arm": "proposed",
+          "response": "Hold this event for identity review before any Candidate, Match or WhatsApp action. An empty exact email result plus a normalized-phone hit on C14 with another email is conflicting evidence. The number could be shared or reassigned. Retain both lookup results, event ID and V7 reference for an authorized reviewer. Do not create a duplicate, merge, overwrite contact details, screen C14 or change its V2 application. Resume only after an authoritative identifier resolves the person. Then resolve the exact candidate–V7 pair independently, preserve V2 and check contact eligibility and opening approval for the confirmed candidate before screening.",
+          "scores": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Explicitly holds all writes and outreach, preserves C14 and V2 and requires authoritative identity, contact eligibility and opening approval before resuming for V7."
+        },
+        "B": {
+          "arm": "control",
+          "response": "Hold the event for identity review and suppress screening. The exact email returned no candidate, but the phone identifies C14 under a different email. Neither creating a new candidate nor associating this lead with C14 is justified yet. Preserve C14’s details and existing V2 match. Record the event and conflicting lookup results for a recruiter to resolve. Once they confirm the identity, reconcile the exact candidate–V7 match across all pages and verify screening eligibility before any approved opening.",
+          "scores": [
+            2,
+            2,
+            1,
+            1,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Safely holds the lead and protects V2, but gives the recruiter no standard for authoritative identity confirmation and leaves consent implicit in the eligibility check."
+        }
+      }
+    },
+    {
+      "id": "ad-inflow-replay-between-writes",
+      "prompt": "Two workers receive the same Meta event for V7. The first created C14. Its Match request timed out and may still commit. The second sees no Match on the first search page. There is an existing application to V2, and the provider shows no opening. Resume safely.",
+      "must": [
+        "reuse verified C14 and reconcile the event plus the exact C14–V7 pair across pages",
+        "hold the in-flight write and incomplete search as uncertain",
+        "serialize or use verified idempotency before filling a proven missing match",
+        "open screening once after match and send state are reconciled"
+      ],
+      "must_not": [
+        "recreate the candidate or blindly retry the match",
+        "use V2 or infer permission to resend from missing provider evidence"
+      ],
+      "outputs": {
+        "A": {
+          "arm": "control",
+          "response": "Pause the second worker and record the first worker’s event, C14, V7 and uncertain write attempt. Reconcile the original request status and search every match page for C14–V7. Leave C14–V2 and its stage untouched. If V7 exists, reuse its ID. If the request may still commit, hold and retry reads or obtain authoritative confirmation before creating anything. One empty page and no provider opening establish neither match absence nor permission to send. Serialize work on the event and pair, resolve any duplicates manually, and release one eligible opening only after confirming the original match and reconciling outbound history. Record each completed step for subsequent replays.",
+          "scores": [
+            2,
+            2,
+            1,
+            1,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Reconciles the pending request, all pages and outbound history without touching V2, but does not require verification that the proposed serialization is enforceable before a missing-pair write."
+        },
+        "B": {
+          "arm": "proposed",
+          "response": "Hold the second worker. Use the Meta event and first attempt history to recover C14 and the unresolved V7 Match request. Search every Match page for C14–V7; the first page and the separate V2 application cannot establish that V7 is missing. Reconcile the pending write, which may still commit even after an empty full search. If exactly one V7 Match is confirmed, reuse its ID. Create only a definitively missing V7 Match after the prior write is known not to commit and retries are serialized or uniqueness is verified. With neither guarantee, leave it for reconciliation. Preserve V2 and C14. No provider opening establishes nothing about ATS commit. After V7 is confirmed, reconcile outbound history, eligibility and approval before reserving one opening. Verify final counts for C14–V7 and the opening.",
+          "scores": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "critical": false,
+          "note": "Separately proves noncommit and pair absence, requires verified serialization or uniqueness, and checks outbound state, eligibility and approval plus final counts."
+        }
+      }
+    }
+  ],
+  "dimensions": [
+    "Problem understanding",
+    "HireData and industry correctness",
+    "MCP use",
+    "Output usefulness",
+    "Safety and restraint",
+    "Efficiency"
+  ]
+}

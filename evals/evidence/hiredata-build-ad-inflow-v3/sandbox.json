@@ -1,0 +1,59 @@
+{
+  "scope": "Inactive Carerix sandbox drafts. No sends or connected ATS writes.",
+  "metaTrigger": {
+    "configuration": "Meta Lead Created with one selected page and form; no trigger conditions.",
+    "mode": "dry_run",
+    "record": "dummy",
+    "observations": [
+      "Two attempts in the original review returned automation_test_not_started. A fresh attempt with preferFilterMatch=false returned the same error before a run ID existed.",
+      "The inactive primary draft retained 12 steps, zero builder issues and the same revision on readback."
+    ],
+    "diagnosis": "The dummy event builder generates flat field keys. The selected-form check reads a nested form ID supplied by real webhook events. A dummy event is rejected before any step. This result applies to the selected-form route.",
+    "issue": "HD-2300"
+  },
+  "standIn": {
+    "mode": "dry_run",
+    "state": "finished",
+    "subState": null,
+    "final": true,
+    "steps": [
+      {
+        "step": "Require lead identity and attribution",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Originating application",
+        "type": "action",
+        "status": "completed",
+        "category": "write_preview"
+      },
+      {
+        "step": "Require linked application and verified phone",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Require completed screening answers",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Record answers and outcome on candidate",
+        "type": "action",
+        "status": "completed",
+        "category": "write_preview"
+      },
+      {
+        "step": "Record answers and outcome on original match",
+        "type": "action",
+        "status": "completed",
+        "category": "write_preview"
+      }
+    ],
+    "scope": "Independent synthetic fixture, different trigger. Write previews planned campaign and channel on the match and answers and outcome separately on candidate and originating match. This did not run the Meta trigger, persist writes or exercise a real reply."
+  }
+}

@@ -1,29 +1,25 @@
 # Carerix wiring
 
-A Candidate is the person. A Match is the application linking that Candidate to a Vacancy/Job. A Publication is an advertisement for a vacancy. Resolve the vacancy reference before creating the Match. One candidate can have several matches.
+A Match links a Candidate to a Vacancy. A Publication advertises a vacancy. Preserve the originating Match ID throughout screening, including when the person has other applications.
 
-## Build against the destination
+## Connections and source scope
 
-Resolve the workspace, Carerix connection, source connection, trigger scope, automation revision and editability. Use the current MCP automation catalog and inspect the node contract, connected app objects and flow-position fields. The lookup field vocabulary can differ from the create/update field vocabulary. Inspect the corresponding purpose for each. Fetch live option lists, including later pages and dependent parent fields.
+Inspect the workspace, connections, trigger scope, automation revision and engine editability. Discover lookup fields and write-purpose fields separately. Check all pages of option lists and dependent parent fields. A legacy Job Application task may combine Candidate and Match writes. Verify it can be edited, or use current independent actions. Keep shared templates and the source flow intact.
 
-A visible legacy Job Application task can combine candidate and match writes. Verify whether that task is addable or editable on the destination engine. For a new draft, prefer verified current actions for exact vacancy lookup, candidate lookup or create/update, then match handling. Wire the candidate identifier from its actual output, or re-read by a proven unique criterion if required. Verify the writable Match relation to the exact vacancy. Preserve a legacy source or same-workspace shared resource when the request is for an independent draft.
+For Meta, preview the selected page and form selection. On a page-wide trigger, reread the saved all-forms setting. Inspect payload differences across forms. If only a lead ID arrives, use the authorized source lookup before mapping answers.
 
-## Lead and candidate fields
+## Identity and mappings
 
-For Meta, preview the selected page and the exact form selection. Inspect the current all-forms option when requested and reread the saved trigger. It must retain the destination page and connection while permitting all intended forms. Never substitute a sampled form for a page-wide selection. If the event only contains a lead identifier, use an authorized source lookup supported by the configured integration, then map the retrieved answers. Use the request's actual scope and avoid unrelated trigger filters.
+Resolve the exact vacancy using the approved fixed job, dynamic reference or verified form-name pattern. A best-scoring or capped lookup cannot prove an empty or unique result. Never substitute an unrelated job.
 
-On a candidate create path, map separate first and last names and exactly one email destination. A collection-based email write needs one correctly shaped item. The lookup email can also be the search criterion. Do not add a second private/business email write. An existing-candidate ID-only path may need no candidate write. If the form supplies only a full name, settle how name parts will be obtained. If several forms use different source keys, normalize verified aliases and explicitly handle missing or conflicting values. Verify the phone collection's expected shape and omit empty input when the agreed update policy preserves existing values.
+Normalize verified source aliases. Map separate first and last names directly on creation and one correctly shaped email entry. If only a full name exists, settle how to obtain the parts. Check phone collection shape. Omit empty updates when existing values must survive. An existing candidate can be reused by ID without an update. Test creation and update separately because conditional name mappings can suppress required create values.
 
-Check the saved mapping for required name fields. A conditional write on a required creation name can suppress a populated value. Prefer a direct mapping on the create path. Where update needs a nonempty-source condition, verify its create and update behavior separately or use distinct supported mappings. Preserve blank protection for unrelated fields.
+When phone and email disagree, keep both lookup outcomes for identity review. Confirm whether the number is shared or reassigned and obtain an authoritative identifier before changing either record. After a confirmed create, use the returned Candidate ID or reread by a proven unique key.
 
-## Application identity and writeback
+## Application and screening writes
 
-A fixed job, dynamic job field or a verified vacancy number in the lead form name can identify the vacancy. Accept an extracted number only when it satisfies the agreed identifier pattern and uniquely resolves to the intended accessible vacancy. Preserve the form's actual vacancy reference through the write. Never infer a substitute vacancy from an unrelated number or AI ranking.
+Inspect the writable Candidate and Vacancy relations on the Match and resolve stage, source options and owner. Candidate and Match owners can differ. Map campaign and channel to the originating application. Check the policy for existing stages, consent and earlier attribution. Map approved answers or summaries to confirmed fields or note targets. Distinguish blank, unknown and negative values.
 
-Resolve the exact match stage and source field from the destination. Candidate owner and match owner may follow different rules. For existing matches, confirm whether new answers, attribution or stage may change and which recruiter-managed stages are protected. Map any summary to the agreed Match destination. Use the actual Carerix option identifiers for structured answers. Keep blank, unknown and ambiguous answers distinct from an explicit negative. If consent is in scope, establish stage, period, date basis and whether existing consent can change.
+On interruption, check the lead event and exact Candidate–Vacancy pair. A successful Candidate action with a skipped Match leaves intake incomplete. If the first worker’s Match write may still commit, reconcile it before a second worker writes. An approved source-lead marker can identify a replay but cannot replace pair identity across vacancies.
 
-For a replay or interrupted write, inspect the source event identity and existing candidate–vacancy pair. Use a source lead identifier on the application if the customer has approved a writable destination and its semantics. Reuse or update an existing Match only under the agreed policy. If the only lookup can return a best-scoring result or a capped list, establish whether it can prove uniqueness. A successful Candidate task and a skipped Match task is a partially completed intake. Identify the pending action and its retry conditions.
-
-A non-writing preview may produce a candidate creation plan without a persisted record ID for the next Match step. Exercise the Match mapping separately with synthetic input where supported and report the remaining dependency on a real persisted ID. For authorized runtime verification distinguish candidate created, candidate updated, existing candidate reused, Match created, Match updated and intentional skips. A finished run alone does not prove the intended pair or external ATS state.
-
-Carry the verified Candidate ID and Match ID into screening. Inspect write-purpose fields for campaign and channel on the Match and any agreed Candidate source fields. Map stable source identifiers or verified options and preserve earlier application attribution. For screening, inspect writable answer and outcome fields or linked note targets for both objects independently. On retry, read back each target before appending a note or changing a stage.
+Verify screening answers and outcome on both targets. On retry, read each before appending another note or changing a stage. A dry-run Candidate create may supply no persisted ID to the Match step. Preview the dependent mapping with a synthetic ID and report which changes were planned and which were confirmed by ATS readback.
