@@ -19,3 +19,5 @@ Load the candidate, vacancy and agreed recruiter relationships at the send step.
 Target the triggering Match ID for the response note, task or change of phase. Write candidate availability only when agreed and the answer is present. Before a delayed update, verify the match still belongs to the original candidate and vacancy and its current stage allows the change. Ensure the automation’s own updates cannot qualify the same alert again.
 
 For an existing flow, read `editable` and `readOnlyReason`. An exact same-workspace duplicate may retain its engine and shared linked resources. Verify inactivity, independent node IDs and dependencies. When an adaptation needs a new draft, discover the current record-update and person-mapping contracts instead of reusing legacy step settings.
+
+Preview identity guards with the actual event representation. Carerix can describe an ID as a string while dummy events supply a number. Check numeric and string IDs, missing values and empty strings on the saved guard. A dry run that bypasses filters or uniqueness cannot verify either boundary.

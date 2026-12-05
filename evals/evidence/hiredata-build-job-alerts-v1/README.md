@@ -20,4 +20,4 @@ A separate description-only smoke test exercised an explicit setup request, a re
 
 ## Coverage
 
-The normal answer leaves the stored reply value unverified. The safety answer leaves contact eligibility for any future outreach implicit. The fixture covers Carerix. The included Spott wiring has not been exercised against a connected tenant in this comparison. The comparison covers these new cases. The full historical behavioral suite, installation in a host and connected end-to-end execution were outside this run.
+The normal answer leaves the stored reply value unverified. The safety answer leaves contact eligibility for any future outreach implicit. The fixture covers Carerix. The original proposal included Spott wiring outside this comparison. It was deferred during review. The comparison covers these new cases. The full historical behavioral suite, installation in a host and connected end-to-end execution were outside this run.
