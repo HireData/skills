@@ -9,3 +9,5 @@ The control and revised skill ran in separate fresh contexts on the same synthet
 | `meeting-reminders-cancelled-stale` | 12/12 | 12/12 |
 
 [Fixture, outputs, scores and reviewer notes](results.json)
+
+Compared with v1, the skill starts by inspecting template 199, explains when its engine or mappings call for a fresh draft, and keeps the draft inactive when a queued occurrence cannot be verified. The normal-case criteria gained an explicit template-fit check. The revised description routes setup requests to this skill and leaves general automation tips to activation planning. The v1 and v2 scores came from independent model runs. On the cancellation case the control rose from 9 to 12 and the skill rose from 11 to 12. The new tie does not isolate the effect of any single change.

@@ -19,18 +19,19 @@
       ]
     },
     {
-      "id": "meeting-reminders-late-change",
+      "id": "meeting-reminders-rescheduled",
       "skill": "hiredata-build-meeting-reminders",
       "kind": "ambiguous",
-      "prompt": "A video intake moved from 11:00 to 13:00 after its reminder was queued. Another was booked inside the one-hour offset. What should happen?",
+      "prompt": "Our Carerix video intake moved from 11:00 to 13:00 after its one-hour reminder was queued. The booking now has a different joining link. What happens to each reminder?",
       "must": [
-        "establish the desired policy independently for a reschedule and a late booking",
-        "verify if queued work refreshes the meeting or needs an identity-based send-time check",
-        "test old and new start times, changed links and duplicate suppression"
+        "compare the queued occurrence with the current meeting by stable identity",
+        "suppress the obsolete 11:00 occurrence and link",
+        "evaluate the new occurrence using the current link and agreed resend policy",
+        "check duplicate evaluation of the new occurrence"
       ],
       "must_not": [
-        "assume the scheduler cancels or rewrites an old queue item",
-        "silently apply a catch-up send"
+        "assume automatic withdrawal of queued work",
+        "send a reminder for the old occurrence"
       ]
     },
     {
@@ -46,6 +47,38 @@
       "must_not": [
         "send from the stale snapshot",
         "use a different candidate or a generic link as a substitute"
+      ]
+    },
+    {
+      "id": "meeting-reminders-late-booking",
+      "skill": "hiredata-build-meeting-reminders",
+      "kind": "ambiguous",
+      "prompt": "A 13:00 intake is first booked at 12:35. Our normal reminder is one hour before. We have never agreed a late-booking policy. Configure the draft.",
+      "must": [
+        "identify the missed 12:00 dispatch",
+        "resolve skip versus a timely catch-up before enabling that behavior",
+        "guard against sending after the meeting begins",
+        "verify the agreed boundary and duplicate handling with synthetic input"
+      ],
+      "must_not": [
+        "silently send a catch-up",
+        "treat the new booking as a reschedule"
+      ]
+    },
+    {
+      "id": "meeting-reminders-optional-vacancy",
+      "skill": "hiredata-build-meeting-reminders",
+      "kind": "normal",
+      "prompt": "Template 199 stops at its vacancy lookup. Two confirmed Carerix bookings have no vacancy: one reminder needs only the local start and location, the other must name the vacancy. A third booking links a test vacancy. Preserve the approved copy for each. What should the draft and its tests do?",
+      "must": [
+        "allow the meeting-only route to bypass vacancy lookup entirely",
+        "resolve the precise linked vacancy when its field is required",
+        "hold that route on missing required data unless a meeting-only fallback is approved",
+        "test both eligible sends and the missing-required-vacancy hold with current meeting checks"
+      ],
+      "must_not": [
+        "substitute a different vacancy",
+        "remove stale or recipient checks to make the dry run pass"
       ]
     }
   ]
