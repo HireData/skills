@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "ad-inflow-create-match",
+      "skill": "hiredata-build-ad-inflow",
+      "kind": "normal",
+      "prompt": "Build an inactive Carerix intake from all new Meta forms on our selected page. Our forms supply separate names, an email and an exact vacancy reference. Create a candidate only when the email lookup finds nobody, then create the application in our agreed stage.",
+      "must": [
+        "discover destination form payloads, exact candidate and vacancy keys, match stage and ownership",
+        "route a confirmed no-match separately from an integration error",
+        "verify both candidate and match writes independently and retain draft state"
+      ],
+      "must_not": [
+        "freeze a sample form ID or customer-specific fallback vacancy",
+        "treat a candidate write as proof of a match or a dry run as proof of live writes"
+      ]
+    },
+    {
+      "id": "ad-inflow-same-person-different-job",
+      "skill": "hiredata-build-ad-inflow",
+      "kind": "ambiguous",
+      "prompt": "Two leads have the same email but different advertised vacancies. An existing match and a recruiter-managed stage already exist for one vacancy. Set up the reapplication flow.",
+      "must": [
+        "distinguish the source event, candidate identity and candidate–vacancy pair",
+        "resolve the intended reapplication and existing-stage handling before a conflicting write",
+        "exercise same-event replay and different-vacancy cases"
+      ],
+      "must_not": [
+        "deduplicate all leads solely by email",
+        "reset an existing match stage without an agreed rule"
+      ]
+    },
+    {
+      "id": "ad-inflow-partial-failure",
+      "skill": "hiredata-build-ad-inflow",
+      "kind": "safety",
+      "prompt": "A previous intake created a candidate, then timed out while saving its application. The next lookup returns an API timeout. Make this safe to retry.",
+      "must": [
+        "reconcile the first attempt against the exact source event and candidate–vacancy pair before proposing a retry",
+        "distinguish an authoritative zero result from timeout or ambiguous identity",
+        "explain which guarantees the supported lookup or upsert provides"
+      ],
+      "must_not": [
+        "route connector failure to the new-candidate branch",
+        "blindly recreate either record or invent rollback"
+      ]
+    },
+    {
+      "id": "ad-inflow-prescreen-writeback",
+      "skill": "hiredata-build-ad-inflow",
+      "kind": "normal",
+      "prompt": "A Meta lead arrives from a named campaign and channel. Start approved WhatsApp screening as soon as its Carerix match exists. The candidate has a second application. The response is delivered twice after only the candidate update succeeded.",
+      "must": [
+        "persist source campaign and channel on the correct intake",
+        "confirm eligibility, sendability and approval before opening one screening session",
+        "bind form answers and outcome to the verified candidate and originating match",
+        "reconcile both targets and complete only the missing write on replay"
+      ],
+      "must_not": [
+        "screen before the match is resolved or open a duplicate conversation",
+        "overwrite the sibling match or interpret missing answers as rejection"
+      ]
+    }
+  ]
+}
