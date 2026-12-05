@@ -84,7 +84,7 @@ J9  Nothing confidential. No customer data, credentials, internal-only metrics, 
 J10 Triggering description. The frontmatter description says both what the skill does and
     the situations that should invoke it, specifically enough to fire on a real request and
     not on unrelated ones.
-J11 Meaningful evals. Added or changed cases in evals/regression-cases.json genuinely
+J11 Meaningful evals. Added or changed cases in evals/regression-cases/ genuinely
     exercise the behaviour this pull request changes. The normal, ambiguous, and safety
     cases are distinct in kind, and each must / must_not entry is a behaviour a reviewer
     could actually check.

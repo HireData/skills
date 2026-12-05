@@ -24,7 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_PREFIX = "plugins/hiredata/skills/"
-REGRESSION_PATH = "evals/regression-cases.json"
+REGRESSION_DIR = "evals/regression-cases/"
+LEGACY_REGRESSION_PATH = "evals/regression-cases.json"
 SUBMISSION_PATH = "evals/submission-cases.json"
 
 MANIFEST_PATHS = [
@@ -100,6 +101,11 @@ MAX_DIFF_CHARS = 160_000
 MAX_FILE_CHARS = 24_000
 
 
+def release_key(version: str) -> tuple[int, ...]:
+    """Numeric part of a semantic version, for ordering releases."""
+    return tuple(int(part) for part in version.split("-", 1)[0].split("."))
+
+
 def run(*args: str) -> str:
     return subprocess.run(args, cwd=ROOT, check=False, capture_output=True, text=True).stdout
 
@@ -158,6 +164,15 @@ class Gate:
         except json.JSONDecodeError:
             return {}
 
+    def regression_cases_at(self, ref: str) -> list[dict]:
+        """Every regression case at a ref: one file per skill, plus the pre-split single file."""
+        cases = list(self.json_at(ref, LEGACY_REGRESSION_PATH).get("cases", []))
+        listing = run("git", "ls-tree", "-r", "--name-only", ref, "--", REGRESSION_DIR)
+        for path in sorted(listing.splitlines()):
+            if path.endswith(".json"):
+                cases.extend(self.json_at(ref, path).get("cases", []))
+        return [case for case in cases if isinstance(case, dict)]
+
     def changed_skills(self) -> list[str]:
         names: list[str] = []
         for path in self.changed:
@@ -195,29 +210,15 @@ class Gate:
         if not skills:
             return
 
-        if REGRESSION_PATH not in self.changed:
-            self.add(
-                "eval-updated",
-                "No eval evidence for a changed skill",
-                f"This pull request changes {', '.join(skills)} but does not touch {REGRESSION_PATH}.",
-                "CONTRIBUTING.md → Add evidence: every pull request must add or update eval cases in "
-                f"`{REGRESSION_PATH}` covering a normal case, a missing/ambiguous-data case, and a "
-                "safety or invalid-combination case for the changed skill.",
-                REGRESSION_PATH,
-            )
-
-        base_cases = {
-            case.get("id"): case
-            for case in self.json_at(self.base, REGRESSION_PATH).get("cases", [])
-        }
-        head_data = self.json_at(self.head, REGRESSION_PATH)
-        head_cases = head_data.get("cases", [])
+        base_cases = {case.get("id"): case for case in self.regression_cases_at(self.base)}
+        head_cases = self.regression_cases_at(self.head)
         expected_kinds = {"normal", "ambiguous", "safety"}
 
         for skill in skills:
             skill_dir = ROOT / SKILLS_PREFIX / skill
             if not skill_dir.is_dir():
                 continue  # deleted skill; validate_repo.py covers the consequences
+            eval_path = f"{REGRESSION_DIR}{skill}.json"
             mine = [case for case in head_cases if case.get("skill") == skill]
             missing = expected_kinds - {case.get("kind") for case in mine}
             if missing:
@@ -225,19 +226,21 @@ class Gate:
                     "eval-coverage",
                     f"`{skill}` is missing regression kinds",
                     f"No {', '.join(sorted(missing))} case exists for `{skill}`.",
-                    f"Add one case per missing kind to `{REGRESSION_PATH}` with a unique `id`, the "
+                    f"Add one case per missing kind to `{eval_path}` with a unique `id`, the "
                     f"`skill` set to `{skill}`, and populated `prompt`, `must`, and `must_not` fields.",
-                    REGRESSION_PATH,
+                    eval_path,
                 )
             touched = [case for case in mine if base_cases.get(case.get("id")) != case]
-            if not touched and REGRESSION_PATH in self.changed:
+            if not touched:
                 self.add(
                     "eval-updated",
                     f"`{skill}` changed without new or updated eval cases",
-                    f"`{REGRESSION_PATH}` changed, but no case belonging to `{skill}` was added or modified.",
-                    "Add or update at least one regression case that demonstrates the behaviour this "
-                    "change is meant to improve, so the diff carries its own evidence.",
-                    REGRESSION_PATH,
+                    f"This pull request changes `{skill}` but adds or modifies no case in `{eval_path}`.",
+                    "CONTRIBUTING.md → Add evidence: add or update at least one regression case in the "
+                    "skill's own eval file that demonstrates the behaviour this change is meant to "
+                    "improve. A new skill needs a normal case, a missing/ambiguous-data case, and a "
+                    "safety or invalid-combination case.",
+                    eval_path,
                 )
             for case in mine:
                 if base_cases.get(case.get("id")) == case:
@@ -250,7 +253,7 @@ class Gate:
                             f"Field `{field}` is empty.",
                             "Every regression case needs a concrete `prompt`, a `must` list of behaviours "
                             "the output has to show, and a `must_not` list of failures that block the change.",
-                            REGRESSION_PATH,
+                            eval_path,
                         )
 
     def check_pr_body(self) -> None:
@@ -342,8 +345,7 @@ class Gate:
                 )
 
     def check_version_bump(self) -> None:
-        if not any(path.startswith("plugins/") for path in self.changed):
-            return
+        """The version moves in a release pull request, never alongside skill changes."""
         versions: dict[str, tuple[str, str]] = {}
         for path in MANIFEST_PATHS:
             base_doc = self.json_at(self.base, path)
@@ -361,28 +363,23 @@ class Gate:
                     return str(doc.get("version", ""))
             versions[path] = (pick(base_doc), pick(head_doc))
 
-        unbumped = [path for path, (old, new) in versions.items() if old == new]
-        if len(unbumped) == len(MANIFEST_PATHS):
-            current = versions[MANIFEST_PATHS[0]][1] or "unknown"
-            self.add(
-                "version-bump",
-                "Plugin content changed without a version bump",
-                f"Files under `plugins/` changed but the version stayed at {current}.",
-                "RELEASE_CHECKLIST.md: bump `version` identically in "
-                "`plugins/hiredata/.codex-plugin/plugin.json`, "
-                "`plugins/hiredata/.claude-plugin/plugin.json`, and the `hiredata` entry in "
-                "`.claude-plugin/marketplace.json`. Claude only delivers plugin updates when the "
-                "version field changes.",
-            )
-        elif unbumped:
+        bumped = [path for path, (old, new) in versions.items() if old != new]
+        if not bumped:
+            return
+
+        unbumped = [path for path in MANIFEST_PATHS if path not in bumped]
+        if unbumped:
             self.add(
                 "version-bump",
                 "Version bumped inconsistently across manifests",
                 "Not every manifest carries the new version: " + ", ".join(f"`{p}`" for p in unbumped),
-                "Set the same semantic version in all three manifest locations.",
+                "Set the same semantic version in all three manifest locations with "
+                "`python3 scripts/bump_version.py <version>`.",
             )
-        for path, (_, new) in versions.items():
-            if new and not SEMVER_PATTERN.fullmatch(new):
+        for path, (old, new) in versions.items():
+            if path not in bumped:
+                continue
+            if not SEMVER_PATTERN.fullmatch(new):
                 self.add(
                     "version-bump",
                     "Version is not semantic versioning",
@@ -390,6 +387,25 @@ class Gate:
                     "Use MAJOR.MINOR.PATCH, optionally with a pre-release suffix.",
                     path,
                 )
+            elif SEMVER_PATTERN.fullmatch(old) and release_key(new) <= release_key(old):
+                self.add(
+                    "version-bump",
+                    "Version does not increase",
+                    f"`{path}` goes from {old} to {new}.",
+                    "A release must carry a higher version than the one it replaces.",
+                    path,
+                )
+
+        skills = self.changed_skills()
+        if skills:
+            self.add(
+                "version-bump",
+                "Version changed in a pull request that also changes skills",
+                f"This pull request changes {', '.join(skills)} and the plugin version.",
+                "RELEASE_CHECKLIST.md: leave the version alone in skill pull requests, so they do not "
+                "conflict with each other. The version is bumped in a separate release pull request "
+                "after the skill changes have merged.",
+            )
 
     def check_skill_shape(self) -> None:
         for skill in self.changed_skills():
