@@ -1,0 +1,102 @@
+{
+  "scope": "Inactive sandbox only. Selected showTest fields, with record details and destinations removed. No outreach, ATS writes, activation or provider sync.",
+  "previousDraft": {
+    "mode": "dry_run",
+    "state": "finished",
+    "subState": "filtered",
+    "final": true,
+    "steps": [
+      {
+        "step": "Current Vacancy",
+        "type": "action",
+        "status": "filtered",
+        "category": "no_result_found_for_match"
+      }
+    ],
+    "observation": "Original template-derived reminder stopped at its unconditional vacancy lookup."
+  },
+  "directCarerix": {
+    "mode": "dry_run",
+    "state": "finished",
+    "subState": null,
+    "final": true,
+    "steps": [
+      {
+        "step": "Current Meeting",
+        "type": "action",
+        "status": "completed",
+        "category": null
+      },
+      {
+        "step": "Hold stale or incomplete occurrence",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Direct appointment reminder",
+        "type": "action",
+        "status": "completed",
+        "category": null
+      }
+    ],
+    "observation": "A historical sandbox test meeting without a vacancy or candidate was outside the send window. The engine bypassed failed eligibility conditions in dry-run mode. The current meeting lookup and WhatsApp action executed in simulation. This is evidence of reachability only."
+  },
+  "meetingOnlyFixture": {
+    "mode": "dry_run",
+    "state": "finished",
+    "subState": null,
+    "final": true,
+    "steps": [
+      {
+        "step": "Verify synthetic direct appointment",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Direct reminder for synthetic candidate",
+        "type": "action",
+        "status": "completed",
+        "category": null
+      }
+    ],
+    "observation": "Synthetic current candidate and meeting fields; no vacancy. A separate guard preview using the run values passed. English and Dutch rendered interviewer, time and venue with populated variables."
+  },
+  "linkedVacancyFixture": {
+    "mode": "dry_run",
+    "state": "finished",
+    "subState": null,
+    "final": true,
+    "steps": [
+      {
+        "step": "Current Vacancy",
+        "type": "action",
+        "status": "completed",
+        "category": null
+      },
+      {
+        "step": "Validate synthetic occurrence and retrieved vacancy",
+        "type": "filter",
+        "status": "completed",
+        "category": "filter_passed"
+      },
+      {
+        "step": "Linked vacancy reminder preview",
+        "type": "action",
+        "status": "completed",
+        "category": null
+      }
+    ],
+    "observation": "Manual synthetic meeting values referenced an existing labeled QA vacancy. The actual Carerix lookup returned exactly one record. A separate run-backed guard preview passed. Four locales rendered the retrieved title without missing variables. This fixture does not establish a persisted Meeting–Vacancy relation."
+  },
+  "negativePreviews": [
+    "The saved Carerix occurrence guard held moved time, changed candidate, cancellation, late execution, missing room and failed meeting lookup.",
+    "The vacancy lookup returned zero results for an absent synthetic key and its saved no-result behavior is stop. Removing the required title failed the saved guard. Missing lookup output failed found, title and company checks."
+  ],
+  "limitations": [
+    "Dry runs bypass filters. Guard previews were inspected separately.",
+    "Live scheduler timing, provider delivery and persistent duplicate suppression were outside these tests.",
+    "Both positive fixtures configured fictional candidate destinations. WhatsApp substituted the authenticated tester in the dry-run output. Synthetic names rendered, but the run did not verify delivery or resolution of a candidate phone."
+  ]
+}
