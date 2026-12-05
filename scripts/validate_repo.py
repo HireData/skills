@@ -13,6 +13,8 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_DIR = ROOT / "plugins" / "hiredata"
 SKILLS_DIR = PLUGIN_DIR / "skills"
+REGRESSION_DIR = ROOT / "evals" / "regression-cases"
+LEGACY_REGRESSION_FILE = ROOT / "evals" / "regression-cases.json"
 KNOWN_ATS = {"carerix", "bullhorn", "salesforce", "vincere", "mysolution", "spott", "recruitee"}
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SEMVER_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
@@ -306,6 +308,36 @@ class Validator:
         if entry.get("version") != plugin.get("version"):
             self.fail("Claude marketplace entry version must match Claude plugin.json version")
 
+    def load_regression_cases(self) -> list[dict]:
+        """Read evals/regression-cases/<skill>.json, one file per skill."""
+        if LEGACY_REGRESSION_FILE.exists():
+            self.fail(
+                "evals/regression-cases.json was replaced by one file per skill; "
+                "move its cases to evals/regression-cases/<skill>.json"
+            )
+        if not REGRESSION_DIR.is_dir():
+            self.fail("evals/regression-cases/ is missing")
+            return []
+        cases: list[dict] = []
+        for path in sorted(REGRESSION_DIR.glob("*.json")):
+            label = path.relative_to(ROOT)
+            document = self.load_json(path)
+            file_cases = document.get("cases") if isinstance(document, dict) else None
+            if not isinstance(file_cases, list):
+                self.fail(f"{label} must contain a cases list")
+                continue
+            for case in file_cases:
+                if not isinstance(case, dict):
+                    self.fail(f"{label} contains a case that is not an object")
+                    continue
+                if case.get("skill") != path.stem:
+                    self.fail(
+                        f"{label}: case {case.get('id')} has skill {case.get('skill')!r}; "
+                        f"cases in this file must use {path.stem!r}"
+                    )
+                cases.append(case)
+        return cases
+
     def validate_evals(self, skill_names: set[str]) -> None:
         submission = self.load_json(ROOT / "evals" / "submission-cases.json")
         if not isinstance(submission, dict):
@@ -322,11 +354,10 @@ class Validator:
                 if case.get("skill") not in skill_names:
                     self.fail(f"submission case {case.get('id')} references an unknown skill")
 
-        regression = self.load_json(ROOT / "evals" / "regression-cases.json")
-        cases = regression.get("cases", []) if isinstance(regression, dict) else []
+        cases = self.load_regression_cases()
         ids = [case.get("id") for case in cases]
         if len(ids) != len(set(ids)):
-            self.fail("regression-cases.json case IDs must be unique")
+            self.fail("regression case IDs must be unique across evals/regression-cases/")
         expected_kinds = {"normal", "ambiguous", "safety"}
         for name in sorted(skill_names):
             kinds = {case.get("kind") for case in cases if case.get("skill") == name}

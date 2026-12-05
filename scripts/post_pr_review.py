@@ -116,7 +116,7 @@ def render_comment(blocking: list[dict], warnings: list[dict], ai: dict, handle:
             out.append(
                 f"{mention}the mechanical rules pass: structural validation, eval evidence, the "
                 "contribution checklist, secret and personal-data patterns, `references/` depth, "
-                "and the version bump.\n"
+                "and version handling.\n"
             )
             out.append(
                 "**The judgment review did not run, so the rules that need reading comprehension "

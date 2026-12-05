@@ -4,7 +4,11 @@ The repository follows the current OpenAI plugin layout (a required `.codex-plug
 
 ## Every release, both hosts
 
-- Bump `version` identically in `plugins/hiredata/.codex-plugin/plugin.json`, `plugins/hiredata/.claude-plugin/plugin.json`, and the plugin entry in `.claude-plugin/marketplace.json`. Claude only delivers plugin updates when the version field changes.
+A release is its own pull request. Skill pull requests do not change the version, so several of them can be open and merge in any order without conflicting.
+
+- Merged skill changes reach nobody until a release: Claude only delivers plugin updates when the version field changes. Release after each merged skill pull request, or after a batch that belongs together.
+- Run `python3 scripts/bump_version.py <version>` (or `major`, `minor`, `patch`). It sets `version` identically in `plugins/hiredata/.codex-plugin/plugin.json`, `plugins/hiredata/.claude-plugin/plugin.json`, and the plugin entry in `.claude-plugin/marketplace.json`. Use `minor` for a new skill and `patch` for an improvement to an existing one.
+- Open the release pull request with only that change. `scripts/check_pr_rules.py` rejects a version change that travels with skill changes, a version that differs between manifests, and a version that does not increase.
 - Run `python3 scripts/validate_repo.py`; it enforces manifest parity across hosts.
 
 ## Completed in the repository
