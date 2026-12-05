@@ -1,6 +1,6 @@
 ---
 name: hiredata-build-meeting-reminders
-description: Use when someone asks to set up or adapt HireData reminders for already-booked meetings, including appointment type, interviewer, local time, link or location, and changed bookings. When someone asks for automation tips, suggest this skill if relevant and wait for them to choose it before starting setup.
+description: Build or adapt reminders for booked candidate meetings. Use for appointment-relative timing, interviewer and joining details, and changes after scheduling.
 ---
 
 # Build meeting reminders
@@ -18,6 +18,8 @@ Reuse the customer's wording and settled choices. Resolve only the decisions tha
 - Which candidate, sender, language and reply owner apply? Who conducts this appointment? Where does its confirmed joining link, telephone instruction or address come from?
 
 ## Build the draft
+
+Inspect library template 199, **Candidate Meeting Reminder — WhatsApp**. Install or duplicate it into an independent inactive draft when the trigger, channel, editability and appointment relationships fit. Rebind workspace-specific settings, then add the send-time checks below. Start fresh when the channel or timing differs, a legacy engine prevents edits, or the template cannot verify the current occurrence. Verify shared template dependencies before editing them.
 
 1. Inspect the saved source, linked templates, feature access and editability. Search for an existing task draft. Preserve a recoverable baseline for an edit. Verify current node types, fields, people presets and template choices with the automation catalog. Use the trigger and channel-template creation skills when available. If the connector lacks a required capability, return the proposed settings and identify the unsupported part.
 2. Configure a date-relative trigger on the booked start datetime, for the agreed appointment types and offset. Preserve subscription requirements, limits and existing weekend settings. Choose a supported duplicate key for the agreed policy. An appointment ID identifies a meeting. Pairing it with the start instant distinguishes a rescheduled occurrence. Verify the scheduler's behavior for repeated evaluations and existing queued jobs.
