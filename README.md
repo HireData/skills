@@ -30,6 +30,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 ## Seed skills
 
 - `hiredata-plan-activation`: turn a client problem into a prioritized activation plan.
+- `hiredata-build-meeting-reminders`: remind candidates about booked meetings and suppress stale reminders after changes.
 - `hiredata-create-triggers`: design and safely create automation triggers.
 - `hiredata-create-forms`: design and safely create recruitment forms.
 - `hiredata-create-email-templates`: design and safely create recruitment emails.
