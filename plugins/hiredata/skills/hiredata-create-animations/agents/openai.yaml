@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Create Animations"
+  short_description: "Make HireData-style animated videos of agents and flows"
+  default_prompt: "Use $hiredata-create-animations to turn this HireData flow into a short animated video: check the flow in the MCP, storyboard it, then render the MP4."

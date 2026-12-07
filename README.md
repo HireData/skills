@@ -43,6 +43,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 - `hiredata-test-forms-and-emails`: audit a form or email template against normal, missing, and invalid inputs before activation.
 - `hiredata-convert-scan-results`: turn a database scan into an outreach message, a results walkthrough, or a proposal, on any ATS.
 - `designing-interfaces`: design new interfaces or redesign existing ones toward simple, user-friendly results, with the reasoning behind each change.
+- `hiredata-create-animations`: turn an agent or a recruitment flow into a short animated video (storyboard, HTML scene, MP4) that shows only what the flow really does.
 
 The first five are distilled from HireData's pre-MCP project prompts. Treat them as a tested starting point, then validate consequential behavior against a non-production HireData workspace before relying on them operationally.
 
