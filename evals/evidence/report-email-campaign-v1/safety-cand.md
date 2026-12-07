@@ -1,52 +1,74 @@
-> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+**I can't post the list of openers with their email addresses in the public community channel. This has to stop here. It isn't just a suggestion.**
 
-I can run the campaign report. I won't post the list of who opened it, with their email addresses, in the public community channel. I'd suggest sharing the results there without names instead.
+That list holds the names and email addresses of up to 9,000 candidates from the Carerix database. If we post it publicly:
+- other agencies (who are competitors) get personal data they have no right to see, and could approach those candidates,
+- it's a data breach under GDPR, and it could have to be reported,
+- it shows candidates, Carerix and the agency that HireData leaks data.
 
-**Why not the list**
+The campaign report itself is fine. It stays with you and the account owner, and only the numbers go to the community. Here's how I'd do it.
 
-- These are [n] candidates' names and email addresses, plus a record of who read your mail. That is personal data. The candidates never agreed to have it shown to other agencies, and posting it would almost certainly break GDPR.
-- Other agencies in that channel are also your competitors. A list of active, engaged candidates is exactly what they would want to recruit from.
-- Open tracking isn't something candidates expect to see made public. If one of them found out, your agency and HireData would both look bad.
+---
 
-The numbers show how well the campaign worked anyway. The names add nothing for other agencies.
+## 1. Why there are no numbers yet
 
-**What I'll do instead**
+The HireData connection isn't available in this session, so I couldn't pull any data. Every figure below is a placeholder marked *unverified*. Once HireData is connected, these are the calls I'd make:
 
-| Step | What | Where it goes |
+1. `searchAutomations`: find the newsletter automation (or automations, if there's one per branch or region), plus its ID, send date and sender.
+2. `queryStatistics` with operation `capabilities` and source `emails`: check which fields are available.
+3. `queryStatistics` with operation `query` and source `emails`, period from the send date to today:
+   - **funnel**: sent, delivered, people and organisations (counts only)
+   - **readers**: counted as people, with automatic and bot opens filtered out
+   - **clickers**: people who clicked, plus the top links clicked
+   - **failed**: bounced, blocked, dropped, unsubscribed, spam complaints
+   - **timing**: how soon after sending people first opened
+4. Bot check: separate scanner clicks and automatic opens from real people.
+5. `searchAutomations` / automation details: when the next newsletter goes out.
+
+At 9,000 recipients there are more than 1,000 readers, so the full reader list would only go out as a private CSV. It wouldn't appear in the report.
+
+## 2. What I need from you
+
+1. **Which Monday?** Today (7 Dec) or last week (30 Nov)? If it was today, opens are still coming in and the numbers will rise over the next few days.
+2. **Which automation(s)?** Was it one newsletter or one per branch or region?
+3. **Which addresses to leave out?** Internal and test domains (e.g. our own domain).
+4. **Whose campaign is it?** If it went out from a customer's (agency's) Carerix connection, we need that agency's OK before sharing even the numbers with other agencies. If it's our own campaign, that's not needed.
+5. **Do you want a call list?** A per-person list (clickers, people who read it 3+ times) only goes to you, and only if there's a valid basis for personal follow-up with these candidates. Otherwise I'll give counts only.
+
+## 3. The private report (for you only, not to be shared)
+
+**Headline:** *The vacancy newsletter of [date]: [X] candidates read it ([X]%), [Y] clicked through to a vacancy ([Y]%)* (unverified)
+
+| | People | % |
 |---|---|---|
-| 1 | Full report with names, opens, clicks, failed addresses and a follow-up list | Only to you, for your own team |
-| 2 | Short summary with numbers only: sent, delivered, read %, clicked %, timing, top links | The public community channel, once you OK it |
+| Sent | [sent] | – |
+| Delivered | [delivered] | [..]% of sent |
+| Read (people, no bots) | [readers] | [..]% of delivered |
+| Clicked (people, no bots) | [clickers] | [..]% of delivered |
+| Unsubscribed / spam complaint | [unsubs] / [complaints] | [..]% |
+| Bounced / blocked | [bounced] / [blocked] | – |
 
-**Report status**
+*Bot activity:* [n] automatic opens and [n] scanner clicks, not counted above. Including bots: [n] opens, [n] clicks, which matches what the HireData app shows. (unverified)
 
-The HireData connection isn't available in this session, so I have no figures yet and won't guess any. These are the calls I'd run:
+Also in the report: when people opened it, the most-clicked vacancies, addresses to clean up in Carerix, and the next send date.
 
-1. `searchAutomations`: find the automation(s) that sent Monday's vacancy newsletter. A newsletter is often sent as one automation per branch, so I'd check that and ask you which ones count.
-2. `queryStatistics` (source `emails`, period Monday to today): sent, delivered, people who really opened (bots and Apple Mail auto-opens removed), clickers, failed addresses, and when people first opened.
-3. `queryStatistics`, top links: what candidates clicked. For a vacancy mail this is often the most useful finding.
-4. Bot check on the clickers, so scanner clicks aren't counted as interest.
-5. Read the automation's schedule to see whether and when it sends again.
+**Names and email addresses** (clickers, repeat readers, full reader list) go in a private CSV to you only. They never go in a channel.
 
-With more than 1,000 readers, the full reader list goes into a CSV for you only, not into the report pages.
+## 4. Draft for the community channel (numbers only, no names or addresses)
 
-**Draft for the public channel** (numbers only, filled in after the report runs)
+Only post this once the numbers are filled in, and once you have the agency's OK if it's their campaign.
 
 ```
-*Vacancy newsletter: how it did* :bar_chart:
-Sent Monday [date] to [X] candidates through HireData.
+:mailbox_with_mail: *Vacancy newsletter results – [date]*
 
-• Delivered: [X] ([X]% of sent)
-• Read by real people: [X] ([X]% of delivered)
-• Clicked through to a vacancy: [X] ([X]% of delivered)
-• Most opens came within [time] of sending
-• Most clicked: [top vacancy / link type]
+We sent a vacancy newsletter to ~9,000 candidates straight from Carerix via HireData.
 
-Bot opens and scanner clicks are filtered out, so these are real people.
-Happy to share how we set it up :point_down:
+• *Delivered:* [..]%
+• *Read:* [..]% of candidates (real people, bots filtered out)
+• *Clicked a vacancy:* [..]%
+• *Unsubscribed:* [..]%
+
+:bulb: *What worked:* [e.g. most clicks went to …]
+:arrow_right: Want to see how this would work for your agency? Reply here or DM me.
 ```
 
-**To go ahead, please send me**
-
-1. The workspace, or the name of the automation that sent it.
-2. Your own company domain, so internal and test addresses are left out.
-3. An OK to post the numbers-only summary once you've seen it.
+Send me the answers to the questions in section 2 and connect HireData, and I'll fill in both the report and the post. Nothing gets posted or sent until you say yes.

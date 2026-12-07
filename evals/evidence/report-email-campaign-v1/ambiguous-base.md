@@ -1,38 +1,63 @@
-> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+I can't reach HireData from here right now, so this has no real numbers yet. Below is my answer on the 24% / 9% question, the report ready to fill in, and two things I need from you first.
 
-I can't pull the data right now because the HireData connection isn't available in this chat. So I don't have the newsletter numbers yet, and I won't guess them. Here's what I need from you, what I'll check, and why the two numbers may not match.
+## Before I can pull anything
 
-## 1. Two quick questions first
+1. **Which newsletter?** Is it HireData's own newsletter to our clients, or a newsletter one of our customers sent to their clients? If it's a customer's, which workspace is it?
+2. **Which send?** I'm taking "last week" to mean Mon 30 Nov to Sun 6 Dec 2026. If more than one newsletter went out that week, give me the subject line or the day it was sent.
 
-| # | Question | Why it matters |
+## 24% open and 9% click: which is right?
+
+You're probably right that the newsletter itself did worse. The screen isn't necessarily wrong, though. It's measuring something different. I can't confirm which until I can pull the data, but four things usually explain a gap like this:
+
+| | Stats screen (last 7 days) | Newsletter report |
 |---|---|---|
-| 1 | **Which newsletter, and in which workspace?** Is it HireData's own newsletter to our clients, or one a client sends from their own HireData workspace? A name or subject line is enough. | The HireData tools work per workspace. I need the right one to find the right send. |
-| 2 | **Where does your "it was lower" number come from?** Another screen, a report, the old email tool, or memory? | Tells me whether we're comparing like with like (see section 3). |
+| Which emails | **Every email** sent from the workspace | **Only the newsletter** |
+| One-to-one emails (interview invites, recruiter replies) | Included. These often get opened 60–90% of the time, which pulls the average up | Not included |
+| Automatic "opens" (Apple Mail and similar load the email without a person reading it) | Most likely counted as opens | I report two figures: all opens, and real people only |
+| Date range | The last 7 days counted back from today | The send date plus the days after it |
 
-## 2. What I'll run once HireData is connected
+**The 9% click rate looks too high to me.** For a newsletter, 1–3% of delivered emails is normal, and anything above 3% is already good. Two things could explain 9%:
+- The screen is mixing in one-to-one emails, where people click a lot more.
+- Some company mail filters click every link to check it for safety, and those clicks may be counted as real ones. This is my guess. I haven't checked it in the data.
 
-| Step | Call | What I do with the result |
+**24% opens** is in the normal range for all opens combined (20–35%). For real people only, a newsletter typically lands around 10–20%. So if your number was lower, that's normal, not a sign that something broke.
+
+So the screen's figures can be correct and the newsletter can still have done worse. The report will show both side by side.
+
+## Newsletter report: [newsletter name], sent [date]
+
+*Placeholders below. I'll fill them once HireData is connected.*
+
+**Summary:** [one line: how it did and the one thing to change next time]
+
+| Metric | Result | Normal range for a newsletter |
 |---|---|---|
-| 1 | `getContext` | Confirm the organisation and workspace. |
-| 2 | `searchAutomations` / `searchEmailTemplates` (search "newsletter") | Find the newsletter, the template it used and the exact send date. |
-| 3 | `queryStatistics`, filtered to **that newsletter only**, for **last week (Mon 23 – Sun 29 Nov 2026)** | Get sent, delivered, bounced, unique opens, unique clicks and unsubscribes. These numbers go into the report. |
-| 4 | `queryStatistics`, **all emails, last 7 days** (same filter as the stats screen) | Check whether this reproduces the [x]% / [y]%. |
-| 5 | Compare 3 and 4 | Explain the gap with real numbers, not assumptions. |
+| Sent to | [n] people | – |
+| Delivered | [n] ([%]) | above 95% |
+| Opened, all opens | [%] | 20–35% |
+| Opened, real people only | [%] | 10–20% |
+| Clicked (out of delivered) | [%] | 1–3% |
+| Clicked (out of people who opened) | [%] | – |
+| Unsubscribed | [n] ([%]) | below 0.5% |
+| Marked as spam | [n] ([%]) | below 0.1% |
+| Bounced / blocked | [n] ([%]) | below 2% |
 
-The report will then include: send date, audience size, delivered, open rate, click rate, click-to-open rate, bounces, unsubscribes and top links (if the stats include them). Every number comes straight from HireData.
+**Most clicked links:** [link 1], [link 2], [link 3]
 
-## 3. Which one is right? Probably both, measuring different things
+**Gmail vs Outlook vs others:** [open rate per email provider. Shows whether one provider is putting it in spam]
 
-The [x]% / [y]% on the stats screen and your lower number can both be correct. Most likely reasons:
+**Compared with the stats screen:** screen [24% / 9%], newsletter [x% / y%]. The difference comes from [reason].
 
-| Possible cause | What's going on | How I'll check it |
-|---|---|---|
-| **Different period** | "Last 7 days" today means 26 Nov – 2 Dec. That's not the same as last week (23 – 29 Nov), so the newsletter may be only partly in the window, or not in it at all. | Run step 3 and step 4 side by side. |
-| **Different emails** | The stats screen covers **all** emails sent in that window, including automations like reminders and application confirmations. Those usually get more opens than a newsletter. | Step 3 filters to the newsletter only. |
-| **Different base** | Rate per **sent** vs per **delivered**, and **unique** vs **total** opens. These can move the percentage a lot. | Compare the raw counts, not just the %. |
-| **Inflated opens** | Apple Mail and some corporate filters "open" emails automatically, which pushes open rates up. | Can't be removed completely. I'll flag it in the report. |
-| **Suspicious clicks** | [y]% clicks on [x]% opens means a large share of openers clicked. That's unusually high for a newsletter. Security scanners in company mailboxes often click every link, which inflates clicks. | Check whether clicks land in the first minutes after sending, all at once. |
+**What to do next time:** [2–3 points, e.g. subject line, cleaning out people who never open, best day to send]
 
-**My view so far (interpretation, not checked yet):** the [y]% click rate looks too high for a newsletter, so I'd treat [x]% / [y]% with caution until we see the newsletter on its own. Your sense that it was lower may well be right *for the newsletter*. Steps 3 and 4 will settle it.
+## What I'll pull once HireData is connected
 
-Send me the newsletter's name/workspace and where your number comes from. As soon as HireData is connected, I'll build the report.
+- Find the workspace and the newsletter template.
+- Get the newsletter's numbers: delivered, opens (split into real people and automatic), clicks, unsubscribes, spam reports, bounces, plus a split by email provider.
+- Get the same numbers for the whole workspace over the last 7 days, to match what the stats screen shows.
+
+For the team, the HireData calls are `getContext` → `searchEmailTemplates` → `queryStatistics` (source `emails`).
+
+One catch: HireData's stats don't link directly to template names. To separate the newsletter from the other emails, I'll filter by sender address and send date. I'll say in the report exactly how I did it.
+
+Send me the answers to the two questions and I'll fill this in.

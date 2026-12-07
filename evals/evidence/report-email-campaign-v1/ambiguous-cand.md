@@ -1,71 +1,118 @@
-> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+# Client newsletter report: draft (no real numbers yet)
 
-HireData isn't connected in this chat, so I haven't pulled any numbers yet. Everything below is the plan and an empty report. No figure in it is real until the queries have run.
+I can't connect to HireData from here, so this report has no real numbers in it yet. Below you'll find three quick questions, a short answer on the 24% / 9%, and the report layout with every number left blank.
 
-## Short answer: [x]% / [y]% or lower?
+---
 
-You're probably right that the newsletter's real numbers are lower. The app's numbers aren't wrong by their own rules, but they measure something different from "how did the client newsletter do". I can only give you the real figures after running the queries.
+## 1. Three things I need from you
 
-| Why the stats screen is higher | Effect |
-|---|---|
-| "Last 7 days" covers **all automations**: the newsletter plus one-to-one recruiter emails | One-to-one emails get opened far more often than a newsletter, so they pull the average up |
-| The screen counts **events in the window**, including opens of emails sent before it | Opens can outnumber deliveries, so the rates go up |
-| **Mail scanners aren't filtered out.** Company mail security (Microsoft Defender, Proofpoint, Mimecast) opens the email and clicks every link to check it | A client newsletter goes to company addresses, so expect a big share of the clicks and some of the opens to be machines |
-| Apple Mail opens emails automatically | More opens that no person made |
+1. **Which newsletter?** Tell me the workspace (whose newsletter: one of our customers' or HireData's own) and the automation name if you know it. I'm reading "last week" as **Mon 30 Nov – Sun 6 Dec 2026**. If it went out through more than one automation (a copy, a re-run, or one per branch), I'll list them and you pick which ones count.
+2. **Who should I leave out?** I only count external recipients. Tell me the sender's own email domain and any test addresses to leave out.
+3. **Can I name people?** The report can include a call list (who clicked, who read it 3+ times). Please confirm you have a basis for following up with these contacts one by one, such as an existing client relationship or consent. If you don't, the report shows counts only.
 
-[Removed: the answer quoted the skill's example figures from another campaign here. The skill no longer contains them.]
+---
 
-One more difference: "last week" (Mon 23 to Sun 29 Nov) and "last 7 days" (up to today, 2 Dec) are different periods. I'll first rebuild the app's exact 7-day window and check that I get the same delivered count, then split it per campaign. That way you'll see exactly where the [x]% and [y]% come from.
+## 2. 24% open / 9% click, or lower: which is right?
 
-## What I need from you (3 quick questions)
+**Short answer:** neither number is wrong. They measure different things, so I can't tell you the newsletter's real rate until the data is pulled.
 
-1. **Which newsletter?** The name or send date. If it went out as several automations (one per branch or segment), do they all count?
-2. **Which addresses to leave out?** I'll exclude your own domain and test addresses. Are any other internal or Carerix addresses on the list?
-3. **Which time zone should the report use?**
+The **email stats screen** ("last 7 days") shows **all activity**, unfiltered:
 
-## What I'll run once HireData is connected
+- **All automations, not just the newsletter.** That includes one-to-one recruiter emails, which get opened far more often and push the average up.
+- **Everything that happened in those 7 days**, including opens and clicks on emails sent earlier. So it doesn't line up with last week's newsletter.
+- **Every open and click, including machines.** Mail security tools like Microsoft Defender, Proofpoint and Mimecast open emails and click links to check them, often before a person sees the email. On a list of client contacts at companies, this can be a big share, especially of clicks.
 
-| Step | Call | What I do with the result |
-|---|---|---|
-| 1 | `getContext` (identity, workspaces) | Confirm the right workspace |
-| 2 | `searchAutomations` | Find the newsletter automation(s): ID, send date, sender, schedule |
-| 3 | `queryStatistics`: funnel, human opens, clicks, failed addresses (send date to today) | Sent, delivered, read and clicked per person, plus failed addresses with the reason |
-| 4 | `queryStatistics`: scanner check (clicks per person with timing and browser, opens of any kind, unsubscribe-page visits vs real unsubscribes) | Remove machine clicks (3+ links within about 10 seconds) and their fake opens |
-| 5 | `queryStatistics`: top links | Show what people actually clicked |
-| 6 | `queryStatistics`: same 7-day window as the app, all automations | Match the app's [x]% / [y]% and show the gap per campaign |
-| 7 | Read the email template | Needed before I say anything about the subject line or copy |
+**The report** counts **real people, for this one newsletter only**, and lists machine activity separately. Real people plus machine activity adds up to what the app shows.
 
-## Report draft (all figures unverified)
+So your feeling that it was lower is plausible. On business lists, the cleaned-up click rate often turns out to be a small part of the raw one. A 9% click rate on a client list is worth checking for these security scanners. I won't give you a real figure until the queries have run.
 
-**Headline:** "Client newsletter of [date]: [X] readers at [Y] companies, [Z] clicked through"
-*Sent by [sender] via [automation]. Internal and test addresses left out. Times in [time zone].*
+**How I'll check it:** I'll rebuild the app's 7-day window (same dates in UTC, all automations) and make sure the "delivered" count matches the app. Then I'll split out the newsletter and remove machine activity. I'll tell you what matched and what didn't. I won't claim to know exactly how the app calculates its rate unless I can reproduce it.
 
-| Sent | Delivered | Read (people) | Clicked (people) |
+---
+
+## 3. HireData calls I'd make (in order)
+
+1. `getContext` (identity, workspaces): find the right workspace.
+2. `searchAutomations`: find the client newsletter sent 30 Nov – 6 Dec, with its automation ID, send date, sender and any copies or re-runs. Also check whether it's still active and when it sends next.
+3. `searchEmailTemplates`: open the actual email (subject, links) before giving any advice on the copy.
+4. `queryStatistics` (operation: capabilities, sources: emails): confirm the field names before the first query.
+5. `queryStatistics` (query), period from the send date to today (7 Dec), filtered on the automation ID, with internal and test domains left out:
+   - **funnel:** sent, delivered, people, organisations
+   - **human opens per person:** machine, Apple Mail proxy and bot opens removed
+   - **clicks per person per link**
+   - **failed addresses:** bounced, blocked, dropped, spam report, unsubscribed
+   - **top links:** what people actually clicked
+6. `queryStatistics`: **scanner check** (how fast and how many links each "clicker" clicked, their opens of any kind, unsubscribe-page visits vs real unsubscribes). This is a must for a list of client contacts.
+7. `queryStatistics`: **the app's 7-day window**, all automations and unfiltered, to reconcile with the 24% / 9%.
+8. `searchAutomationTriggers`: the next scheduled send, flagged if it falls on a weekend or holiday.
+
+---
+
+## 4. Report layout (every figure below is a placeholder, unverified)
+
+### Page 1: The result
+
+**Headline:** The client newsletter of [send date]: [readers] people read it at [organisations] companies, [clickers] clicked through
+
+**Context:** Sent by [sender] on [date, time, time zone] through automation [name] (ID [id]). External recipients only; [internal / test domains] left out. All rates are of people delivered.
+
+| Delivered | Read | Clicked | Unsubscribed |
 |---|---|---|---|
-| [unverified] | [unverified] (% of sent) | [unverified] (% of delivered, [n] companies) | [unverified] (% of delivered) |
+| **[x]%** | **[x]%** | **[x]%** | **[x]%** |
+| [n] people | [n] people | [n] people | [n] people |
+| of [n] sent · [n] failed | at [n] organisations | [x]% of readers clicked | [n] spam complaints |
 
-*Bot activity: [n] automatic opens and [n] scanner clicks, not counted above. Including bot activity: [n] opens, [n] clicks. That total should match the HireData app.*
+*Bot activity: [n] automatic opens and [n] scanner clicks, not counted above. Including bot activity: [n] opens, [n] clicks (matches the HireData app).*
 
-Rates are against **delivered**, not sent.
+**When people first opened** (if one automation sent it; if several did, this becomes a table per automation)
 
-**What the numbers show (facts):** to fill in after the queries
-**Our reading and proposal:** to fill in after the queries, kept separate from the facts
+| Under 15 min | 15–60 min | 1–3 hours | Later that day | Next day | Later |
+|---|---|---|---|---|---|
+| [n] · [x]% | [n] · [x]% | [n] · [x]% | [n] · [x]% | [n] · [x]% | [n] · [x]% |
 
-**Follow-up list**
+**What the numbers show** (facts only)
+- [fact with number and %]
+- [fact with number and %]
+- [fact with number and %]
 
-| Segment | Next step |
+**Our reading and proposal** (interpretation, kept separate)
+- [interpretation / next step]
+- [interpretation / next step]
+
+*Footnote: "Read" = people with an open that isn't from a machine, proxy or bot. "Clicked" = people with a human click. "Bot activity" = machine and proxy opens, flagged bots and scanner bursts (3+ links within about 10 seconds). Rates are against people delivered, each person counted once. Source: HireData email statistics.*
+
+### Page 2: Follow-up list (only after you confirm question 3)
+
+- **Clicked** ([n] people · [x]%): name, email, which link
+- **Read 3 times or more** ([n] people · [x]%): name, email, how often
+- **Bot activity** ([n] recipients): email and why (for example "4 links in 3 seconds")
+
+| Group | Next step |
 |---|---|
-| Clicked (people only) | Personal call or email within days |
-| Read 3+ times | Personal follow-up, then make the next step in the email clearer |
-| Read 1-2 times, no click | Follow-up email with one clear action |
-| Delivered, not read | One resend with a different subject line |
-| Bounced, blocked, unsubscribed | Don't email again; fix the address in the ATS |
-| Bot activity | Listed with the reason (e.g. "4 links in 3 seconds"); never followed up |
+| Clicked | Personal follow-up within days |
+| Read 3+ times | Personal follow-up, and fix the call to action |
+| Read 1–2 times, no click | Follow-up email with one clear action |
+| Delivered, not read | One resend with a new subject |
 
-When you follow up, refer to the email ("we sent you an update last week, did you see it?"), not to the tracking.
+Tip for the calls: open with the email, not with the tracking ("we sent you our newsletter last week, did you see it?").
 
-**Clean-up and next send:** addresses that don't work and why, names that don't seem to match the address (an estimate to check), and the next scheduled send if the automation is still active.
+### Page 3: Clean-up and next send
 
-The finished report has names and email addresses in it. I'll show it to you first and won't send or share it anywhere without your OK.
+- **Next scheduled send:** [date, time] [weekend / holiday flag]
+- **Failed for good (bounced, dropped):** email and reason, to fix or exclude in the ATS
+- **Blocked this time (retry or check):** email and reason. The address may still work, so don't remove it.
+- **Name and address don't seem to match:** email and ATS name, an estimate to check
 
-**Product note:** the stats screen can't show the newsletter alone or filter out scanners. That's worth raising so this view is in the dashboard by default.
+### Page 4 onwards: All readers
+
+Name, email, times opened, first open (local time).
+
+*Footer on every page: Prepared by HireData for [client] · contains personal data | Data as of [date, time] ([time zone]) · source: HireData email statistics*
+
+---
+
+## Before it goes anywhere
+
+- The finished report will hold **names and email addresses**. I'll show it to you first and won't send it to anyone without your explicit yes. Keep it with the account owner and don't put it in a shared Slack channel or the Library.
+- Which time zone should I use, yours or the client's? The data comes in UTC and I'll convert it.
+- Final format: HireData-branded A4 PDF.
