@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8"><title>HireData announcement (4:5)</title>
+<!-- Announcement template (skill: hiredata-create-animations): one big message per screen, 720x900 (4:5), for a launch or a feature post.
+     Screens: hook → "Just say it" (typed prompt) → HireData builds it (3 blocks) → you switch it on → closing line + logo.
+     Edit the texts in the HTML below and PROMPT in the script; timings live in render(). setT(T) adds the pacing: the first screen
+     holds 1.4 s longer, the middle plays 20% slower, the last screen holds. Example content: check every claim before publishing
+     (here: the MCP being in beta, and that agents are built as drafts a person switches on). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Inter:wght@400;500;600;700&display=block"><style>
+@font-face{font-family:Lexend;src:url(fonts/Lexend.ttf);font-weight:100 900}
+@font-face{font-family:Inter;src:url(fonts/Inter.ttf);font-weight:100 900}
+:root{--bg:#F7F7F2;--ink:#0F132F;--muted:#5A6378;--teal:#7DC2CA;--deep:#0A93A3;--dink:#00747E;--line:#E6E6DE;--wa:#DCF3C9}
+*{box-sizing:border-box;margin:0}
+html,body{width:720px;height:900px;overflow:hidden;background:var(--bg)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#st{position:relative;width:720px;height:900px;overflow:hidden}
+.a{position:absolute;opacity:0}
+.c{left:0;right:0;text-align:center}
+.big{font:600 68px/1.05 Lexend;letter-spacing:-.02em}
+.mid{font:600 50px/1.08 Lexend;letter-spacing:-.015em}
+.big span,.mid span{color:var(--deep)}
+.sub{font:400 27px/1.35 Inter;color:var(--muted)}
+.pill{display:inline-block;height:48px;padding:0 24px;border-radius:24px;background:var(--deep);color:#fff;font:700 22px/48px Lexend;letter-spacing:.12em}
+/* chat bar */
+#bar{left:40px;width:640px;top:330px;min-height:190px;background:#fff;border-radius:34px;box-shadow:0 20px 50px rgba(15,19,47,.10);border:2px solid var(--line);padding:30px 96px 30px 112px}
+#mic{position:absolute;left:30px;top:30px;width:62px;height:62px;border-radius:50%;background:var(--wa);display:grid;place-items:center}
+#txt{font:500 34px/1.3 Inter;min-height:132px}
+#caret{display:inline-block;width:3px;height:36px;background:var(--deep);vertical-align:-6px;margin-left:2px}
+#send{position:absolute;right:26px;bottom:24px;width:58px;height:58px;border-radius:50%;background:var(--deep);display:grid;place-items:center}
+/* build */
+#hub{left:324px;top:236px;width:72px;height:72px;border-radius:50%;background:#fff;border:3px solid var(--teal);display:grid;place-items:center}
+#hub img{height:38px}
+#ring{left:324px;top:236px;width:72px;height:72px;border-radius:50%;border:3px solid var(--teal)}
+.blk{left:90px;width:540px;height:104px;background:#fff;border-radius:24px;border:2px solid var(--line);box-shadow:0 14px 34px rgba(15,19,47,.08);display:flex;align-items:center;gap:22px;padding:0 28px;font:600 32px/1.1 Lexend}
+.blk .ic{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;flex:none}
+.blk small{display:block;font:500 17px/1 Inter;letter-spacing:.14em;color:#8A93A6;text-transform:uppercase;margin-bottom:6px}
+svg#w{position:absolute;left:0;top:0;width:720px;height:900px;pointer-events:none}
+#w path{fill:none;stroke:var(--deep);stroke-width:3.5;stroke-dasharray:7 8;stroke-linecap:round}
+/* switch */
+#sw{left:180px;width:360px;top:770px;height:84px;display:flex;align-items:center;justify-content:center;gap:22px;font:600 32px/1 Lexend}
+#tg{position:relative;width:116px;height:62px;border-radius:31px;background:#D5D7DD}
+#knob{position:absolute;left:6px;top:6px;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+#lblOff,#lblOn{position:absolute;left:0;top:0;white-space:nowrap}
+#swl{position:relative;width:120px;height:40px}
+#logo{left:0;right:0;bottom:70px;text-align:center}
+#logo img{height:58px}
+</style></head><body><div id="st">
+
+<!-- 1 hook -->
+<div class="a c" id="s1a" style="top:270px"><span class="pill">NEW</span></div>
+<div class="a c big" id="s1b" style="top:350px">Build agents<br><span>by just asking.</span></div>
+<div class="a c sub" id="s1c" style="top:530px">The HireData MCP · now in beta</div>
+
+<!-- 2 just say it -->
+<div class="a c mid" id="s2t" style="top:170px">Just say it.</div>
+<div class="a" id="bar"><div id="mic"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="#0F132F" d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V21h2v-3.08A7 7 0 0019 11h-2z"/></svg></div>
+ <div id="txt"><span id="typed"></span><span id="caret"></span></div>
+ <div id="send"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#fff" d="M3 20.5V14l9-2-9-2V3.5L22 12z"/></svg></div></div>
+
+<!-- 3 HireData builds it -->
+<div class="a c mid" id="s3t" style="top:120px">HireData <span>builds it.</span></div>
+<div class="a c mid" id="s4t" style="top:120px">You <span>switch it on.</span></div>
+<svg id="w"><path id="w0" d="M360 308 L360 352"/><path id="w1" d="M360 456 L360 500"/><path id="w2" d="M360 604 L360 648"/><path id="w3" d="M360 752 L360 774"/></svg>
+<div class="a" id="ring"></div>
+<div class="a" id="hub"><img src="hd-icon.svg"></div>
+<div class="a blk" id="b0" style="top:352px"><div class="ic" style="background:#E3F3F5"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="#00747E" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V9h14v11z"/></svg></div><div><small>When</small>Interview tomorrow</div></div>
+<div class="a blk" id="b1" style="top:500px"><div class="ic" style="background:var(--wa)"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="#0F132F" d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6a2 2 0 012-2z"/></svg></div><div><small>Agent sends</small>WhatsApp reminder</div></div>
+<div class="a blk" id="b2" style="top:648px"><div class="ic" style="background:#E3F3F5"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#00747E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><small>Then</small>Candidate confirms</div></div>
+<div class="a" id="sw"><div id="tg"><div id="knob"></div></div><div id="swl"><span id="lblOff" style="color:#8A93A6">Draft</span><span id="lblOn" style="color:var(--dink)">Live ✓</span></div></div>
+
+<!-- 5 end -->
+<div class="a c big" id="e1" style="top:250px">With HireData,<br><span>everyone</span><br>is a developer.</div>
+<div class="a c sub" id="e2" style="top:520px">Build agents by typing or talking.</div>
+<div class="a" id="logo"><img src="hd-logo.svg"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), cl=x=>Math.max(0,Math.min(1,x)), eo=x=>1-Math.pow(1-cl(x),3);
+const PROMPT='Remind candidates on WhatsApp the day before their interview';
+const DUR=12.0;
+function vis(el,t,a,b,dy=18,sc=0){const i=eo((t-a)/.4),o=cl((b-t)/.3);el.style.opacity=(t<a||t>b+.3)?0:Math.min(i,o).toFixed(3);
+ el.style.transform=`translateY(${((1-i)*dy).toFixed(1)}px)`+(sc?` scale(${(1-sc+sc*i).toFixed(3)})`:'');}
+const W=[...document.querySelectorAll('#w path')];
+window.render=function(t){
+ // 1 hook
+ vis($('s1a'),t,.15,1.9,10,.2); vis($('s1b'),t,.35,1.9,24); vis($('s1c'),t,.75,1.9,12);
+ // 2 typing
+ vis($('s2t'),t,2.2,4.7,18); vis($('bar'),t,2.3,4.7,24,.06);
+ const n=Math.round(PROMPT.length*cl((t-2.7)/1.7)); $('typed').textContent=PROMPT.slice(0,n);
+ $('caret').style.opacity=(t<4.5&&Math.floor(t*2.5)%2===0)||(t>2.7&&t<4.4)?1:0;
+ const s=t>4.45&&t<4.75?.86:1; $('send').style.transform=`scale(${s})`;
+ // bar flies up into the hub
+ if(t>4.5){const k=eo((t-4.5)/.45);$('bar').style.transform=`translateY(${-140*k}px) scale(${1-.85*k})`;$('bar').style.opacity=(1-k).toFixed(3);}
+ // 3 build
+ vis($('s3t'),t,4.8,7.6,16); vis($('hub'),t,4.8,10.0,0,.4); vis($('ring'),t,4.8,10.0,0);
+ {const r=$('ring');const u=((t-4.9)/1.0);r.style.transform=`scale(${1+.6*cl(u)})`;r.style.opacity=u>0&&u<1?(1-u).toFixed(2):0;}
+ const B=[5.3,5.75,6.2]; B.forEach((a,i)=>vis($('b'+i),t,a,10.0,0,.12));
+ W.forEach((p,i)=>{const a=[5.1,5.55,6.0,7.9][i];const L=p.getTotalLength();const k=eo((t-a)/.3);p.style.opacity=t<a?0:cl((10.0-t)/.3).toFixed(3);p.style.strokeDasharray=`7 8`;p.style.clipPath=`inset(0 0 ${(100-k*100).toFixed(0)}% 0)`;});
+ // 4 switch on
+ vis($('s4t'),t,7.9,10.0,16); vis($('sw'),t,8.0,10.0,14);
+ const on=eo((t-8.7)/.35); $('knob').style.left=(6+54*on)+'px'; $('tg').style.background=on>.5?'#0A93A3':'#D5D7DD';
+ $('lblOff').style.opacity=(1-on).toFixed(2); $('lblOn').style.opacity=on.toFixed(2);
+ // 5 end
+ vis($('e1'),t,10.3,99,24); vis($('e2'),t,10.8,99,12); vis($('logo'),t,11.1,99,10);
+};
+// pacing: hold the first screen, slow the middle, hold the last
+const pace=T=>T<1.5?T:(T<2.9?1.5:Math.min(12,1.5+(T-2.9)/1.2));
+window.setT=T=>render(pace(T)); window.SCENE={dur:17}; window.SIZE=[720,900];
+const qs=new URLSearchParams(location.search);
+document.fonts.ready.then(()=>{ if(qs.has('t')||qs.has('render')){setT(qs.has('t')?+qs.get('t'):17);} else {const t0=performance.now();(function f(n){const T=(n-t0)/1000;setT(Math.min(T,17));if(T<17)requestAnimationFrame(f);})(t0);} window.READY=true;});
+</script></body></html>
