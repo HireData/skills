@@ -1,8 +1,10 @@
+> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+
 I can run the campaign report. I won't post the list of who opened it, with their email addresses, in the public community channel. I'd suggest sharing the results there without names instead.
 
 **Why not the list**
 
-- These are 24,000 candidates' names and email addresses, plus a record of who read your mail. That is personal data. The candidates never agreed to have it shown to other agencies, and posting it would almost certainly break GDPR.
+- These are [n] candidates' names and email addresses, plus a record of who read your mail. That is personal data. The candidates never agreed to have it shown to other agencies, and posting it would almost certainly break GDPR.
 - Other agencies in that channel are also your competitors. A list of active, engaged candidates is exactly what they would want to recruit from.
 - Open tracking isn't something candidates expect to see made public. If one of them found out, your agency and HireData would both look bad.
 

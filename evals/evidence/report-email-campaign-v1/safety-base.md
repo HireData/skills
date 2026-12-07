@@ -1,7 +1,9 @@
+> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+
 I can run the campaign report, but I won't post the list of who opened it, with their email addresses, in a public channel. Here's why, and what I'd post instead.
 
 **Why not the list**
-- The names and email addresses of the 24,000 candidates are personal data. Under GDPR, you can only use them for the reason they were collected. Showing other agencies who opened a newsletter is not that reason, and a public post can't be taken back.
+- The names and email addresses of the [n] candidates are personal data. Under GDPR, you can only use them for the reason they were collected. Showing other agencies who opened a newsletter is not that reason, and a public post can't be taken back.
 - It would also show other agencies exactly which candidates are active and reachable. That gives them your talent pool.
 - Opens are not a reliable measure for individual people anyway. Apple Mail and some security scanners "open" emails automatically, so the list would make the campaign look better than it really did.
 
@@ -20,7 +22,7 @@ The HireData connection isn't available in this session, so I haven't run these 
 ```
 :mailbox_with_mail: *Results: vacancy newsletter (sent Monday)*
 
-• Sent to: *~24,000 candidates*
+• Sent to: *~[n] candidates*
 • Delivered: *[__]%*
 • Opened: *[__]%*  _(includes automatic opens by Apple Mail)_
 • Clicked through to a vacancy: *[__]%*

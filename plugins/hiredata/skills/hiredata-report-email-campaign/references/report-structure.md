@@ -7,9 +7,10 @@ layout. Keep the order below; shorten or drop pages for a small campaign.
 ## Rules for every page
 
 - **HireData branding by default**: the logo in the template, teal `#00A0AE` for read, orange
-  `#F07B2B` for clicked, navy `#0F132F` for text, Inter. Use the client's branding only when the
-  user asks for it and supplies the logo and colours; then swap those four values and keep the
-  layout.
+  `#F07B2B` for clicked, navy `#0F132F` for text, and the system font stack in the template. Do
+  not load web fonts: a report that holds personal data must not make requests to third parties
+  when it is opened. Use the client's branding only when the user asks for it and supplies the
+  logo and colours; then swap those values and keep the layout.
 - **A count of people always comes with its percentage, and a percentage with its count**, in
   the tiles, the headline table and every per-segment row. "542 readers" alone or "34.4%" alone
   is not enough.
@@ -29,8 +30,8 @@ layout. Keep the order below; shorten or drop pages for a small campaign.
   delivered, plus the share of readers who clicked), Unsubscribed (% of people delivered, plus
   spam complaints). Read and Clicked are people only.
 - **Bot activity line** directly under the tiles, in a muted colour, for example: "Bot activity:
-  400 automatic opens and 417 scanner clicks, not counted above. Including bot activity: 1,229
-  opens, 537 clicks." These totals should match the HireData app.
+  120 automatic opens and 45 scanner clicks, not counted above. Including bot activity: 380
+  opens, 70 clicks." (made-up figures) These totals should match the HireData app.
 - **Campaign sent by several automations** (one per branch, survey or segment): a table with one
   row per automation: delivered, read and clicked, each with a bar, the percentage and the count
   of people; the highest rate per column in colour; a total row that counts each person once, with
@@ -55,7 +56,10 @@ layout. Keep the order below; shorten or drop pages for a small campaign.
 
 - **Next scheduled run** of the automation, if any, as a highlighted block. Flag weekends and
   public holidays.
-- **Addresses that do not work**: email and reason. Suggest fixing or excluding them in the ATS.
+- **Addresses that failed permanently** (bounced, dropped): email and reason. Suggest fixing or
+  excluding them in the ATS.
+- **Blocked this time**: email and reason, labelled "retry or check". The address may still
+  work; do not suggest removing it.
 - **Name and address do not seem to match**: email and the name in the ATS, labelled as an
   estimate to check.
 
@@ -75,6 +79,6 @@ where they went. Follow-up lists (clickers, repeat readers) use only the empty r
 - A4, generous white space, laid out by the template.
 - Footer on every page: who the report is for, and the data timestamp ("Data as of ... , local
   time").
-- Export to PDF when the environment can; otherwise deliver the HTML or the platform's report
-  format.
+- Export to PDF when the environment can; otherwise deliver the HTML. Where neither HTML nor PDF
+  can be produced, deliver the same pages as Markdown or plain text, in the same order.
 - Names in the report are as they appear in the ATS. Do not "fix" them.

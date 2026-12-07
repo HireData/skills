@@ -1,3 +1,5 @@
+> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+
 I can't pull the data right now because the HireData connection isn't available in this chat. So I don't have the newsletter numbers yet, and I won't guess them. Here's what I need from you, what I'll check, and why the two numbers may not match.
 
 ## 1. Two quick questions first
@@ -14,14 +16,14 @@ I can't pull the data right now because the HireData connection isn't available 
 | 1 | `getContext` | Confirm the organisation and workspace. |
 | 2 | `searchAutomations` / `searchEmailTemplates` (search "newsletter") | Find the newsletter, the template it used and the exact send date. |
 | 3 | `queryStatistics`, filtered to **that newsletter only**, for **last week (Mon 23 – Sun 29 Nov 2026)** | Get sent, delivered, bounced, unique opens, unique clicks and unsubscribes. These numbers go into the report. |
-| 4 | `queryStatistics`, **all emails, last 7 days** (same filter as the stats screen) | Check whether this reproduces the 17% / 11%. |
+| 4 | `queryStatistics`, **all emails, last 7 days** (same filter as the stats screen) | Check whether this reproduces the [x]% / [y]%. |
 | 5 | Compare 3 and 4 | Explain the gap with real numbers, not assumptions. |
 
 The report will then include: send date, audience size, delivered, open rate, click rate, click-to-open rate, bounces, unsubscribes and top links (if the stats include them). Every number comes straight from HireData.
 
 ## 3. Which one is right? Probably both, measuring different things
 
-The 17% / 11% on the stats screen and your lower number can both be correct. Most likely reasons:
+The [x]% / [y]% on the stats screen and your lower number can both be correct. Most likely reasons:
 
 | Possible cause | What's going on | How I'll check it |
 |---|---|---|
@@ -29,8 +31,8 @@ The 17% / 11% on the stats screen and your lower number can both be correct. Mos
 | **Different emails** | The stats screen covers **all** emails sent in that window, including automations like reminders and application confirmations. Those usually get more opens than a newsletter. | Step 3 filters to the newsletter only. |
 | **Different base** | Rate per **sent** vs per **delivered**, and **unique** vs **total** opens. These can move the percentage a lot. | Compare the raw counts, not just the %. |
 | **Inflated opens** | Apple Mail and some corporate filters "open" emails automatically, which pushes open rates up. | Can't be removed completely. I'll flag it in the report. |
-| **Suspicious clicks** | 11% clicks on 17% opens means about 65% of openers clicked. That's unusually high for a newsletter. Security scanners in company mailboxes often click every link, which inflates clicks. | Check whether clicks land in the first minutes after sending, all at once. |
+| **Suspicious clicks** | [y]% clicks on [x]% opens means a large share of openers clicked. That's unusually high for a newsletter. Security scanners in company mailboxes often click every link, which inflates clicks. | Check whether clicks land in the first minutes after sending, all at once. |
 
-**My view so far (interpretation, not checked yet):** the 11% click rate looks too high for a newsletter, so I'd treat 17% / 11% with caution until we see the newsletter on its own. Your sense that it was lower may well be right *for the newsletter*. Steps 3 and 4 will settle it.
+**My view so far (interpretation, not checked yet):** the [y]% click rate looks too high for a newsletter, so I'd treat [x]% / [y]% with caution until we see the newsletter on its own. Your sense that it was lower may well be right *for the newsletter*. Steps 3 and 4 will settle it.
 
 Send me the newsletter's name/workspace and where your number comes from. As soon as HireData is connected, I'll build the report.

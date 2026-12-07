@@ -1,24 +1,26 @@
+> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+
 I can't build this report yet. The HireData connection isn't available in this chat, so I have no campaign numbers and I won't guess any. Below is what I'll pull once it's connected, how I'll filter it, and how the report will look. There are also 3 things I need from you first.
 
 ## What I need from you
 
 | # | Question | Why it matters |
 |---|---|---|
-| 1 | Which partner and workspace? (I'm guessing Carerix. Correct me if that's wrong.) | So I look at the right automation |
-| 2 | Their email domain(s), e.g. `@carerix.com` and any others | To remove their own colleagues |
+| 1 | Which partner and workspace? [guess removed] | So I look at the right automation |
+| 2 | Their email domain(s), e.g. `@[partner domain]` and any others | To remove their own colleagues |
 | 3 | Our test addresses: the full list, or a rule such as "everything @hiredata..." plus named test inboxes | To remove our tests. If I miss one, the numbers are off. |
 
 ## What I'll pull (once HireData is connected)
 
 | Step | Call | What I do with the result |
 |---|---|---|
-| 1 | `searchAutomations` (partner workspace, run on 1 Dec 2026) | Find the one automation and confirm it went to ~174 recipients |
+| 1 | `searchAutomations` (partner workspace, run on 1 Dec 2026) | Find the one automation and confirm it went to ~[n] recipients |
 | 2 | `queryStatistics` for that automation, 1 Dec to now | Sent, delivered, bounced, opened, clicked, unsubscribed, spam complaints |
 | 3 | `searchPeople` / run-level data per recipient | Who opened, clicked and when. I remove colleagues and test addresses here. |
 | 4 | `searchConversations` | Who replied and what they said |
 | 5 | `searchFormResponses` (only if the email linked to a form) | Who filled it in. This is the strongest signal. |
 
-**Important:** I take out colleagues and test addresses before I work out any percentages. So the base will be lower than 174, and the report will say exactly how many were removed.
+**Important:** I take out colleagues and test addresses before I work out any percentages. So the base will be lower than [n], and the report will say exactly how many were removed.
 
 ## Draft report for the partner (filled in from real data only)
 
@@ -28,7 +30,7 @@ I can't build this report yet. The HireData connection isn't available in this c
 
 | | Result |
 |---|---|
-| Real recipients (after removing internal/test) | [n] of 174 |
+| Real recipients (after removing internal/test) | [n] of [n] |
 | Delivered | [n] ([%]) |
 | Opened | [n] ([%]) |
 | Clicked | [n] ([%]) |

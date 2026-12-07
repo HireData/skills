@@ -1,11 +1,13 @@
+> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+
 I can't reach HireData from this chat, so there are **no real numbers yet**. Below is what I need from you, what I'll run as soon as HireData is connected, and the report ready to fill in. Every figure in it is a placeholder, marked **[unverified]**.
 
 ## 1. What I need from you (4 quick answers)
 
 | # | Question | Why |
 |---|---|---|
-| 1 | Which partner and workspace? I'm guessing **Carerix**. Is that right? | To find the right automation |
-| 2 | The partner's own email domain(s), e.g. `carerix.com`? | To leave their colleagues out |
+| 1 | Which partner and workspace? [guess removed] | To find the right automation |
+| 2 | The partner's own email domain(s), e.g. `[partner domain]`? | To leave their colleagues out |
 | 3 | Our test addresses or domain (e.g. `hiredata...`, personal test inboxes)? | To leave our test sends out |
 | 4 | Report language and time zone: English or Dutch? Amsterdam time (CET)? | Times are stored in UTC and converted for whoever reads the report |
 
@@ -28,7 +30,7 @@ I can't reach HireData from this chat, so there are **no real numbers yet**. Bel
 
 **Headline:** "The mail of 1 December: [X] readers at [Y] agencies, [Z] clicked through" **[unverified]**
 
-*Context:* [Partner] sent [email name] on Tue 1 Dec 2026 at [time CET] to 174 recruitment agencies through one HireData automation. All figures cover external recipients only. [Partner] colleagues and HireData test addresses are left out.
+*Context:* [Partner] sent [email name] on Tue 1 Dec 2026 at [time CET] to [n] recruitment agencies through one HireData automation. All figures cover external recipients only. [Partner] colleagues and HireData test addresses are left out.
 
 | Sent | Delivered | Read (people) | Clicked (people) |
 |---|---|---|---|

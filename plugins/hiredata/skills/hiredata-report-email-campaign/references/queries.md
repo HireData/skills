@@ -1,8 +1,10 @@
 # Campaign report queries
 
 All of this comes from `queryStatistics`, source `emails`. Call
-`queryStatistics (operation: capabilities)` with `sources: ["emails"]` first if anything below
-is rejected: the field list changes.
+`queryStatistics (operation: capabilities)` with `sources: ["emails"]` **before the first query**.
+The payloads below are templates: check every field name, type value and operator against what
+capabilities returns, and adapt them where the live list differs. Follow the source's own
+guidance in that response when it differs from this file.
 
 Contents:
 
@@ -50,7 +52,8 @@ on the send date and end it today; a campaign keeps collecting opens for days.
           { "field": "type", "operator": "equals", "value": "open" },
           { "field": "is_machine_open", "operator": "equals", "value": false },
           { "field": "is_mpp_open", "operator": "equals", "value": false },
-          { "field": "platform_is_bot", "operator": "equals", "value": false }
+          { "field": "platform_is_bot", "operator": "equals", "value": false },
+          { "field": "platform_bot_name", "operator": "equals", "value": "" }
         ],
         "sort": [{ "field": "opens", "direction": "desc" }],
         "limit": 1000
@@ -63,7 +66,7 @@ on the send date and end it today; a campaign keeps collecting opens for days.
           { "name": "first_click_s", "aggregation": "min", "field": "seconds_since_send" },
           { "name": "last_click_s", "aggregation": "max", "field": "seconds_since_send" }
         ],
-        "groupBy": ["email", "receiver_name", "url_path", "platform_is_bot"],
+        "groupBy": ["email", "receiver_name", "url_path", "platform_is_bot", "platform_bot_name"],
         "filters": [
           { "field": "automation_id", "operator": "equals", "value": "<automation_id>" },
           { "field": "type", "operator": "equals", "value": "click" }
@@ -95,11 +98,14 @@ What to do with each result:
 - **human_opens**: one row per reader. Count the rows for "read", count rows with
   `opens >= 3` for repeat readers, count distinct `email_org_domain` for organisations reached.
   Drop internal domains before counting.
-- **clicks**: one row per person per link. Sum per person, then apply the bot checks from
-  SKILL.md, starting with the burst rule (3+ links within ~10 seconds). For a business list, run
-  the scanner check in §5 as well.
-- **failed**: the clean-up list. `classification` gives the reason (`Invalid Address`,
-  `Technical`, `Reputation` and so on).
+- **clicks**: one row per person per link. Rows with `platform_is_bot` true or a non-empty
+  `platform_bot_name` are bot activity. Sum the rest per person, then apply the checks in
+  [bots.md](bots.md), starting with the burst rule (3+ links within ~10 seconds). For a business
+  list, run the scanner check in §5 as well.
+- **failed**: two lists. Bounce (permanent), dropped, spam report and unsubscribe go on the
+  clean-up list. Blocked (a temporary or policy refusal) goes on a separate "retry or check" list:
+  it is not delivered for this send, but the address may still work. `classification` gives the
+  reason (for example `Invalid Address`, `Technical`, `Reputation`).
 
 ## 2. Big campaigns and campaigns split over several automations
 
@@ -113,7 +119,7 @@ What to do with each result:
   not read.
 - **Check clickers' opens of any kind** with one extra query: filter `type = open` and
   `email includes [the clicker addresses]`, grouped by `email`, `is_machine_open`,
-  `is_mpp_open`, `platform_is_bot`. This is what the bot check needs.
+  `is_mpp_open`, `platform_is_bot`, `platform_bot_name`. This is what the bot check needs.
 
 A newsletter is often sent as one automation per branch or segment (for example eight weekly
 vacancy mails, one per location). Treat them as one campaign with `automation_id includes
@@ -161,8 +167,8 @@ mentioning because a resend reaches them too.
   say you did.
 - **Timestamps are UTC.** Convert before printing.
 - **`automation_id` is an integer**; the automation list shows it next to the UUID.
-- **Machine opens are big.** In the first campaign 96 external recipients "opened" in the raw
-  data and 66 of them were people. Never print the raw number as the headline.
+- **Machine opens are big.** On most lists a large share of raw "openers" are machine or proxy
+  opens. Never print the raw number as the headline.
 - **`receiver_name` comes from the ATS**, not from the mailbox. A wrong name there is a data
   problem in the ATS, not in HireData.
 - **`email` is personal data.** Treat every output containing it as confidential.
@@ -205,7 +211,7 @@ unsubscribes.
           { "name": "opens", "aggregation": "count" },
           { "name": "first_s", "aggregation": "min", "field": "seconds_since_send" }
         ],
-        "groupBy": ["email", "is_machine_open", "is_mpp_open", "platform_is_bot"],
+        "groupBy": ["email", "is_machine_open", "is_mpp_open", "platform_is_bot", "platform_bot_name"],
         "filters": [
           { "field": "automation_id", "operator": "equals", "value": "<automation_id>" },
           { "field": "type", "operator": "equals", "value": "open" }

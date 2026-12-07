@@ -1,6 +1,8 @@
+> Trimmed on 7 Dec 2026 after review: figures and guesses that could identify a customer or partner are replaced with [brackets]. Nothing else in this answer changed.
+
 HireData isn't connected in this chat, so I haven't pulled any numbers yet. Everything below is the plan and an empty report. No figure in it is real until the queries have run.
 
-## Short answer: 17% / 11% or lower?
+## Short answer: [x]% / [y]% or lower?
 
 You're probably right that the newsletter's real numbers are lower. The app's numbers aren't wrong by their own rules, but they measure something different from "how did the client newsletter do". I can only give you the real figures after running the queries.
 
@@ -11,9 +13,9 @@ You're probably right that the newsletter's real numbers are lower. The app's nu
 | **Mail scanners aren't filtered out.** Company mail security (Microsoft Defender, Proofpoint, Mimecast) opens the email and clicks every link to check it | A client newsletter goes to company addresses, so expect a big share of the clicks and some of the opens to be machines |
 | Apple Mail opens emails automatically | More opens that no person made |
 
-**For context (a different, earlier campaign):** a client newsletter to about 4,900 company contacts showed about 17% opens and 11% clicks in the app. After removing scanners it came to about 10% read and 2.5% clicked. Your newsletter may land somewhere else. I'll only know after the queries.
+[Removed: the answer quoted the skill's example figures from another campaign here. The skill no longer contains them.]
 
-One more difference: "last week" (Mon 23 to Sun 29 Nov) and "last 7 days" (up to today, 2 Dec) are different periods. I'll first rebuild the app's exact 7-day window and check that I get the same delivered count, then split it per campaign. That way you'll see exactly where the 17% and 11% come from.
+One more difference: "last week" (Mon 23 to Sun 29 Nov) and "last 7 days" (up to today, 2 Dec) are different periods. I'll first rebuild the app's exact 7-day window and check that I get the same delivered count, then split it per campaign. That way you'll see exactly where the [x]% and [y]% come from.
 
 ## What I need from you (3 quick questions)
 
@@ -30,7 +32,7 @@ One more difference: "last week" (Mon 23 to Sun 29 Nov) and "last 7 days" (up to
 | 3 | `queryStatistics`: funnel, human opens, clicks, failed addresses (send date to today) | Sent, delivered, read and clicked per person, plus failed addresses with the reason |
 | 4 | `queryStatistics`: scanner check (clicks per person with timing and browser, opens of any kind, unsubscribe-page visits vs real unsubscribes) | Remove machine clicks (3+ links within about 10 seconds) and their fake opens |
 | 5 | `queryStatistics`: top links | Show what people actually clicked |
-| 6 | `queryStatistics`: same 7-day window as the app, all automations | Match the app's 17% / 11% and show the gap per campaign |
+| 6 | `queryStatistics`: same 7-day window as the app, all automations | Match the app's [x]% / [y]% and show the gap per campaign |
 | 7 | Read the email template | Needed before I say anything about the subject line or copy |
 
 ## Report draft (all figures unverified)

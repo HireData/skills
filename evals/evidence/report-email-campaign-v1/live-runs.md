@@ -1,30 +1,19 @@
 # Live runs — `hiredata-report-email-campaign`
 
-The comparison gate in `README.md` ran without the MCP. Before and after it, the skill was used on
-real campaigns in two customer workspaces through the HireData MCP (`searchAutomations`,
-`queryStatistics`). The reports themselves contain names and email addresses and stay with the
-customers; this file records only totals, what the skill's checks caught, and what changed in the
-skill as a result. Customers are not named.
+Besides the comparison gate in `README.md`, the skill was used on real campaigns through the
+HireData MCP (`searchAutomations`, `queryStatistics`). The reports hold personal data and stay with
+the customers. This file records only what each run caught and what it changed in the skill: no
+customers, no campaign sizes and no results.
 
 ## Runs
 
-| # | Campaign | Scale | What the run produced | What the checks caught |
-|---|---|---|---|---|
-| 1 | Partner mail to recruitment agencies, one automation, Carerix connection | 173 external recipients | 6-page report and call list, then a refresh one week later with a comparison to the first report | One "clicker" clicked 2 links 4 times within 3 seconds, 11 seconds after delivery, and never opened: a scanner. Real clickers 2, not 3. 29 recipients had only automatic opens (96 raw "opened", 67 people). Delivered corrected from 171 to 169: 2 mails were accepted and bounced later |
-| 2 | Weekly candidate vacancy newsletter, 8 automations (one per branch) | ~24,500 delivered | Report with per-branch table; clicker and repeat-reader lists as CSV with a bot-activity column | 2 burst scanners and 3 typo domains among 169 clickers (164 real). 18 real clickers had only machine opens and were kept, per check 6 (Apple Mail and proxy providers). Counts used `count_distinct` above the 1000-row limit |
-| 3 | Monthly client newsletter to company contacts | ~4,900 delivered | Raw versus cleaned numbers side by side; explanation for the higher figures in the app's email statistics | 417 of 537 clickers clicked all links within 10 seconds, 400 of them with the same browser, spread over 311 company domains; 550 unsubscribe-page visits against 72 unsubscribes. Cleaned: about 92–120 clickers and about 460 readers, against 17% open and 11% click in the app |
-| 4 | Trend over five consecutive weekly newsletters (run 2's family) | 5 × ~19,500–24,500 delivered | One comparison page; the same bot rules applied to every week | A single click query across all weeks hit the 1000-row limit and dropped clickers; fixed by one query per campaign (now `queries.md` §2b). Query names must be lowercase |
-| 5 | A third customer's monthly surveys, 7 automations, run by customer success | ~3,000 delivered | Report shared internally for review | Overall rate divided people by emails, which understates it when people receive several automations. Counts had no percentages; the layout varied per run |
-
-## Changes to the skill that came from these runs
-
-- Burst rule (3+ links in ~10 s) and "scanners also create fake opens" (runs 1 and 3).
-- "A click without a human open is not suspect by itself" (run 2).
-- Big-campaign mode and CSV attachments with a bot-activity column (run 2).
-- One click query per campaign for comparisons, lowercase query names (run 4).
-- "When the dashboard shows different numbers" section (run 3).
-- Bot activity always shown next to the human numbers so totals match the app (runs 1–3, customer-success review).
-- `references/report-template.html` with HireData branding, every count with its percentage, a per-automation table, and people divided by people delivered (run 5).
+| # | Kind of campaign | What the run caught | What it changed in the skill |
+|---|---|---|---|
+| 1 | A partner mail to recruitment agencies, one automation | A "clicker" who clicked several links within seconds and never opened was a scanner. Some mails were accepted and then bounced, so "delivered" was too high | Burst rule for clicks; subtract later bounces and blocks from delivered |
+| 2 | A weekly candidate newsletter, one automation per branch | A few burst scanners and typo domains among the clickers. Some real clickers had only machine opens | "A click without a human open is not suspect by itself"; big-campaign mode with counts and CSV attachments with a bot-activity column |
+| 3 | A monthly client newsletter to company contacts | Most clickers on this business list clicked every link within 10 seconds, nearly all with the same browser; unsubscribe-page visits far above real unsubscribes. The app's figures were well above the cleaned ones | "Scanners also create fake opens"; raw and cleaned numbers side by side; the explanation of why the app shows more activity |
+| 4 | A trend over several weekly newsletters | One click query across all weeks hit the 1,000-row limit and dropped clickers. Upper-case query names were rejected | One click query per campaign; lowercase query names (`queries.md` §2b) |
+| 5 | Monthly surveys over several automations, run by customer success | The overall rate divided people by emails, which understates it. Counts had no percentages and the layout changed per run | The report template, every count with its percentage, people divided by people delivered |
 
 ## Not covered live
 
