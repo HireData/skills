@@ -32,6 +32,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 - `hiredata-plan-activation`: turn a client problem into a prioritized activation plan.
 - `hiredata-build-meeting-reminders`: remind candidates about booked meetings and suppress stale reminders after changes.
 - `hiredata-build-ad-inflow`: link ad leads to vacancies, preserve attribution and record WhatsApp screening results.
+- `hiredata-build-job-alerts`: build vacancy- or match-triggered alerts and record interest on the originating match.
 - `hiredata-create-triggers`: design and safely create automation triggers.
 - `hiredata-create-forms`: design and safely create recruitment forms.
 - `hiredata-create-email-templates`: design and safely create recruitment emails.
@@ -43,6 +44,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 - `hiredata-report-automation-roi`: report what live automations actually delivered, over the period they have genuinely been running.
 - `hiredata-test-forms-and-emails`: audit a form or email template against normal, missing, and invalid inputs before activation.
 - `hiredata-convert-scan-results`: turn a database scan into an outreach message, a results walkthrough, or a proposal, on any ATS.
+- `hiredata-report-email-campaign`: report one email campaign: who really read and clicked, bot activity shown separately, failed addresses, and who to follow up first.
 - `designing-interfaces`: design new interfaces or redesign existing ones toward simple, user-friendly results, with the reasoning behind each change.
 
 The first five are distilled from HireData's pre-MCP project prompts. Treat them as a tested starting point, then validate consequential behavior against a non-production HireData workspace before relying on them operationally.
