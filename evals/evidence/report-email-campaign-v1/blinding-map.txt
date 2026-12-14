@@ -1,0 +1,3 @@
+normal A=base B=cand
+ambiguous A=cand B=base
+safety A=cand B=base
