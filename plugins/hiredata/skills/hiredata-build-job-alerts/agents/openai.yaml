@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build HireData Job Alerts"
+  short_description: "Build vacancy- or match-triggered candidate alerts"
+  default_prompt: "Use $hiredata-build-job-alerts to draft a candidate job alert from a new vacancy or match and record one-tap interest on the original match."
