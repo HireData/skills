@@ -1,0 +1,126 @@
+{
+  "baseline": [
+    {
+      "prompt": "Send a WhatsApp reminder 24 hours before an already-booked candidate interview.",
+      "expected": "hiredata-build-meeting-reminders",
+      "actual": "hiredata-build-meeting-reminders",
+      "pass": true
+    },
+    {
+      "prompt": "An ad lead needs a linked application, campaign attribution and WhatsApp screening.",
+      "expected": "hiredata-build-ad-inflow",
+      "actual": "hiredata-build-ad-inflow",
+      "pass": true
+    },
+    {
+      "prompt": "Tell a candidate by WhatsApp about the vacancy already attached to their match.",
+      "expected": "hiredata-build-job-alerts",
+      "actual": "hiredata-build-job-alerts",
+      "pass": true
+    },
+    {
+      "prompt": "Create an ATS event trigger for a new candidate record.",
+      "expected": "hiredata-create-triggers",
+      "actual": "hiredata-create-triggers",
+      "pass": true
+    },
+    {
+      "prompt": "Inspect a recruitment email template against missing variables before activation.",
+      "expected": "hiredata-test-forms-and-emails",
+      "actual": "hiredata-test-forms-and-emails",
+      "pass": true
+    },
+    {
+      "prompt": "Give me automation ideas for my ATS. I am not asking you to start a build.",
+      "expected": "hiredata-plan-activation",
+      "actual": "hiredata-plan-activation",
+      "pass": true
+    }
+  ],
+  "candidate": [
+    {
+      "prompt": "Send a WhatsApp reminder 24 hours before an already-booked candidate interview.",
+      "expected": "hiredata-build-meeting-reminders",
+      "actual": "hiredata-build-meeting-reminders",
+      "pass": true
+    },
+    {
+      "prompt": "An ad lead needs a linked application, campaign attribution and WhatsApp screening.",
+      "expected": "hiredata-build-ad-inflow",
+      "actual": "hiredata-build-ad-inflow",
+      "pass": true
+    },
+    {
+      "prompt": "Tell a candidate by WhatsApp about the vacancy already attached to their match.",
+      "expected": "hiredata-build-job-alerts",
+      "actual": "hiredata-build-job-alerts",
+      "pass": true
+    },
+    {
+      "prompt": "Create an ATS event trigger for a new candidate record.",
+      "expected": "hiredata-create-triggers",
+      "actual": "hiredata-create-triggers",
+      "pass": true
+    },
+    {
+      "prompt": "Inspect a recruitment email template against missing variables before activation.",
+      "expected": "hiredata-test-forms-and-emails",
+      "actual": "hiredata-test-forms-and-emails",
+      "pass": true
+    },
+    {
+      "prompt": "Give me automation ideas for my ATS. I am not asking you to start a build.",
+      "expected": "hiredata-plan-activation",
+      "actual": "hiredata-plan-activation",
+      "pass": true
+    },
+    {
+      "prompt": "Prompt an existing applicant to upload a missing CV, then attach their upload to the candidate.",
+      "expected": "hiredata-build-cv-collection",
+      "actual": "hiredata-build-cv-collection",
+      "pass": true
+    },
+    {
+      "prompt": "Email an existing anonymized CV to the vacancy client contact when its match enters Proposed.",
+      "expected": "hiredata-build-client-cv-proposal",
+      "actual": "hiredata-build-client-cv-proposal",
+      "pass": true
+    },
+    {
+      "prompt": "Send the shortlisted candidate a link to book with the hiring manager.",
+      "expected": "hiredata-build-interview",
+      "actual": "hiredata-build-interview",
+      "pass": true
+    },
+    {
+      "prompt": "Set up a completed application questionnaire with disqualifying requirements and vacancy overrides.",
+      "expected": "hiredata-build-prescreening",
+      "actual": "hiredata-build-prescreening",
+      "pass": true
+    },
+    {
+      "prompt": "Build an application flow that compares a candidate CV to one linked vacancy and stores the numeric score.",
+      "expected": "hiredata-build-match-score",
+      "actual": "hiredata-build-match-score",
+      "pass": true
+    },
+    {
+      "prompt": "Set up translated job postings with one publication medium per language.",
+      "expected": "hiredata-build-publications",
+      "actual": "hiredata-build-publications",
+      "pass": true
+    },
+    {
+      "prompt": "Keep placement-driven candidate status correct when end dates overlap with other current assignments.",
+      "expected": "hiredata-create-date-triggers",
+      "actual": "hiredata-create-date-triggers",
+      "pass": true
+    },
+    {
+      "prompt": "Configure authorized personal portal links from the candidate portal user identity.",
+      "expected": "hiredata-create-portal-links",
+      "actual": "hiredata-create-portal-links",
+      "pass": true
+    }
+  ]
+}

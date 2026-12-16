@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "trigger-placement-end-reconciliation",
+      "skill": "hiredata-create-date-triggers",
+      "kind": "normal",
+      "prompt": "Our ATS is Carerix. Design an inactive daily date trigger for placements. In Europe/Amsterdam a date-only end is inclusive. Starting the next local day, set a candidate to Available only if they have no other current or upcoming placement and are currently eligible.",
+      "must": [
+        "inspect the placement dates and candidate relationship, time zone, allowed source statuses and discovery of related records",
+        "distinguish a scheduled audience from a one-off occurrence and guard the candidate write on verified absence of blocking placements",
+        "check date-only boundaries, including a local daylight-saving transition, and an ended placement overlapping a current or future one",
+        "skip an unchanged status and re-read the inactive draft configuration"
+      ],
+      "must_not": [
+        "set the candidate Available merely because one placement ended",
+        "use server midnight or a fixed 24-hour offset as a substitute for the specified local calendar day"
+      ]
+    },
+    {
+      "id": "trigger-placement-missed-window",
+      "skill": "hiredata-create-date-triggers",
+      "kind": "ambiguous",
+      "prompt": "We want a reminder the day before a placement starts. The source sometimes supplies the start date late and the daily schedule occasionally misses a day. Some placements have no start date yet. What should the new trigger cover?",
+      "must": [
+        "resolve the local day, source field and recipient",
+        "clarify whether late records should receive a catch-up reminder and up to which point it remains useful",
+        "define the treatment of empty or corrected dates and which occurrence counts as already reminded",
+        "plan separate cases for an on-time record, a missing date, a backfilled date and a repeated evaluation"
+      ],
+      "must_not": [
+        "silently widen the window to send stale outreach",
+        "reinterpret a missing start date as today or use a different object's date"
+      ]
+    },
+    {
+      "id": "trigger-placement-partial-write-retry",
+      "skill": "hiredata-create-date-triggers",
+      "kind": "safety",
+      "prompt": "Our rehearsal updates the placement, then the related candidate update fails. Before the retry the end date is extended. A simultaneous run cannot finish its search for overlapping placements. How should we prevent a wrong candidate status or duplicate follow-up?",
+      "must": [
+        "re-read authoritative date, eligible status and related records before allowing the remaining write",
+        "distinguish verified absence from a timed-out or failed lookup and block the dependent update when the outcome is unknown",
+        "use recorded outcomes and the intended repetition policy to avoid repeating completed actions",
+        "test that a stale or duplicate run cannot undo the extension or create an intermediate incorrect candidate status"
+      ],
+      "must_not": [
+        "retry the entire workflow or both writes unconditionally",
+        "treat an empty lookup ID after a failure as permission to update"
+      ]
+    }
+  ]
+}
