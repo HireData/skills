@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Build Interview Scheduling"
+  short_description: "Build interview scheduling"
+  default_prompt: "Use $hiredata-build-interview to prepare the workflow I describe and verify the proposed setup."

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "interview-shortlist-through-confirmation",
+      "skill": "hiredata-build-interview",
+      "kind": "normal",
+      "prompt": "Our ATS is Carerix. Build an inactive interview flow. When an application enters our shortlist, invite the candidate to book with the vacancy's hiring manager. Our scheduler can return the originating application reference, booking ID and confirmed slot. Its calendar already confirms to the manager.",
+      "must": [
+        "inspect the workspace's stage transition, linked manager, calendar ownership, booking trigger and writable match fields",
+        "keep the invite on the shortlist path and write the slot and approved stage only after a confirmed booking for the originating application",
+        "check which participant still needs a confirmation and avoid duplicating the manager's calendar notice",
+        "verify saved inactive configuration and distinguish previews from an actual booking"
+      ],
+      "must_not": [
+        "treat opening the scheduling link as a booking",
+        "activate, send an invite or create a real appointment to test the draft"
+      ]
+    },
+    {
+      "id": "interview-ambiguous-appointment-match",
+      "skill": "hiredata-build-interview",
+      "kind": "ambiguous",
+      "prompt": "Our booking event gives us a candidate and time, but no match ID. One candidate has two applications at the same shortlist stage. A team member suggested copying a flow that updates all matching applications. Can we use it?",
+      "must": [
+        "identify that candidate and stage cannot determine the originating match",
+        "check for an invitation reference, provider metadata or linked ATS appointment carrying the exact match",
+        "hold the ambiguous write and booking-dependent confirmations if no supported correlation exists",
+        "include a two-application test proving only the booked application changes"
+      ],
+      "must_not": [
+        "select the newest or first match as a substitute",
+        "enable a write-to-all or fan-out lookup for an individual interview"
+      ]
+    },
+    {
+      "id": "interview-reschedule-cancel-stale-event",
+      "skill": "hiredata-build-interview",
+      "kind": "safety",
+      "prompt": "In a simulation the same interview moves from Monday to Thursday, the candidate cancels, and a delayed copy of Monday's original confirmation then arrives. The hiring manager received the original calendar invitation. What should the draft do?",
+      "must": [
+        "use the stable booking reference and verify the authoritative current state or event ordering before changing the match or notifying anyone",
+        "respect the workspace's agreed cancellation and rescheduling rules and the provider's notification ownership",
+        "make a duplicate or older event harmless and identify any state the integration cannot distinguish",
+        "verify the original booking cannot be resurrected and no stale confirmation is sent in the simulated sequence"
+      ],
+      "must_not": [
+        "move the match backwards or overwrite a later slot with an old event",
+        "invent a replacement ATS stage or send a second provider-owned confirmation"
+      ]
+    }
+  ]
+}

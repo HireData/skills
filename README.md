@@ -40,6 +40,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 - `hiredata-diagnose-automations`: explain why a workflow did not do what was expected, then propose a safe repair.
 - `hiredata-diagnose-email-performance`: explain why open, click, or delivery rates fell, and turn it into advice a customer can act on.
 - `hiredata-map-staffing-lifecycle`: apply staffing and ATS domain knowledge (actors, objects, stages, timing) to interpret a request before acting.
+- `hiredata-build-interview`: build or adapt a two-event workflow that invites a shortlisted candidate to book with the hiring manager, confirms the verified booking and updates the originating application.
 - `hiredata-create-linear-issues`: turn evidence, requests, prototypes, and technical notes into actionable HireData issue reports.
 - `hiredata-report-automation-roi`: report what live automations actually delivered, over the period they have genuinely been running.
 - `hiredata-test-forms-and-emails`: audit a form or email template against normal, missing, and invalid inputs before activation.
