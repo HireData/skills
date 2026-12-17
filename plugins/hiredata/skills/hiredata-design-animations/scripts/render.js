@@ -1,6 +1,6 @@
 // Renders a HireData animation (assets/template.html, assets/announce-4x5.html or a copy) to MP4: 1080 px wide, 30 fps, H.264,
 // plus a JPG of the last frame. The page sets its own size (window.SIZE, 720x720 or 720x900) and exposes setT(t) and SCENE.dur.
-// Frame by frame, so the video is smooth whatever the machine. Needs Node 18+ and Chrome or Chromium.
+// Frame by frame, so the video is smooth whatever the machine. Needs Node 18+ and Chrome or Chromium, and a shell to run it.
 // Usage: node render.js <animation.html> [scene] [out.mp4]
 //   Chrome: $CHROME, else the macOS app, else Playwright's Chromium, else google-chrome / chromium on the PATH.
 //   Encoding: Chrome's own H.264 encoder (WebCodecs). Chromium builds without H.264 fall back to ffmpeg if it is installed.
@@ -20,10 +20,18 @@ function findChrome() {
   throw new Error('No Chrome found. Set CHROME=/path/to/chrome.');
 }
 const port = 9400 + Math.floor(Math.random() * 400);
-const chrome = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--remote-debugging-port=' + port, '--user-data-dir=' + path.join(os.tmpdir(), 'hd-anim-' + port), '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Chrome keeps its sandbox. --no-sandbox is only a fallback: when HD_NO_SANDBOX=1 is set, or when Chrome does not start
+// with the sandbox (typical in containers and when running as root).
+let chrome;
+const launch = noSandbox => { chrome = spawn(findChrome(), ['--headless=new', ...(noSandbox ? ['--no-sandbox'] : []), '--remote-debugging-port=' + port, '--user-data-dir=' + path.join(os.tmpdir(), 'hd-anim-' + port), '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' }); };
+const findPage = async tries => { for (let i = 0; i < tries; i++) { try { const p = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); if (p) return p; } catch {} await sleep(200); } };
 (async () => {
-  let t; for (let i = 0; i < 50 && !t; i++) { try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); } catch {} await sleep(200); }
+  const forced = process.env.HD_NO_SANDBOX === '1';
+  launch(forced);
+  let t = await findPage(forced ? 50 : 25);
+  if (!t && !forced) { chrome.kill(); await sleep(300); console.error('Chrome did not start with its sandbox; retrying with --no-sandbox (container fallback).'); launch(true); t = await findPage(50); }
+  if (!t) throw new Error('Chrome did not start. Set CHROME=/path/to/chrome, or HD_NO_SANDBOX=1 inside a container.');
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
   let id = 0; const pend = {}; ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend[d.id]) { pend[d.id](d); delete pend[d.id]; } };
   const send = (method, params = {}) => new Promise(r => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });

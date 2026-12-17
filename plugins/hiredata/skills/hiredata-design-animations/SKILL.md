@@ -1,9 +1,9 @@
 ---
-name: hiredata-create-animations
+name: hiredata-design-animations
 description: Make short animated videos in the HireData style that show what an agent or a recruitment flow does, for LinkedIn, the website, decks, newsletters or partner material: story, storyboard, HTML scene and MP4. Use when someone asks for a HireData animation, explainer clip, motion graphic, LinkedIn video, a walkthrough video for a use case, a partner-branded version, or wants an existing one changed, slowed down or re-rendered.
 ---
 
-# Create HireData animations
+# Design HireData animations
 
 Every animation is one self-contained HTML file where everything is a pure function of time `t`, rendered frame by frame to an MP4. Do not design from scratch: start from the templates in `assets/`.
 
@@ -21,6 +21,7 @@ Every animation is one self-contained HTML file where everything is a pure funct
 5. **Build.** Copy the template to a working folder (never edit `assets/`), add a scene or edit the texts, and follow [references/pace-and-layout.md](references/pace-and-layout.md). Most rejected drafts in practice were too fast, too small, or showed too much at once.
 6. **Check single frames**, not just playback: every moment where something appears, plus the first and the last frame. Nothing overlaps, wraps unexpectedly, runs off the stage, appears before its cause, or stays behind after what it belongs to (a wire without its blocks, a label without its card).
 7. **Render and deliver.** `node scripts/render.js <file.html> [scene] [out.mp4]` writes a 1080 px wide MP4 at 30 fps and a JPG of the last frame. Where Google Fonts is blocked (cloud sandboxes), run `node scripts/fetch-fonts.js <folder of the html>` once first. Deliver the MP4, the last-frame JPG and, for social posts, a short post text.
+8. **No shell?** Rendering needs a shell with Node 18+ and Chrome. In a chat-only assistant, still check the flow and the claims, then deliver the finished HTML file (it plays in any browser) and the storyboard as 4–5 key moments with their timing and a one-line caption each. Say plainly that the MP4 and the frame images need a machine that can run `scripts/render.js`, and do not claim a render you could not run.
 
 ## Words
 
@@ -35,4 +36,4 @@ Every animation is one self-contained HTML file where everything is a pure funct
 - [ ] The flow shown exists (checked in the MCP) and every claim passed [references/claims-check.md](references/claims-check.md).
 - [ ] Pace: one thing moves at a time, the first and last screens hold at least 3 seconds, nothing races.
 - [ ] Readable on a phone; nothing overlaps or clips at any frame.
-- [ ] Delivered as HTML, MP4 and last-frame JPG (and the storyboard strip when one was made).
+- [ ] Delivered as HTML, MP4 and last-frame JPG (and the storyboard strip when one was made), or, without a shell, as HTML plus a written storyboard with the render step named.

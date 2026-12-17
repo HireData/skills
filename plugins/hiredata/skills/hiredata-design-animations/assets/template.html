@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>HireData animation</title>
-<!-- HireData animation template (skill: hiredata-create-animations). One scene, everything a pure function of time t.
+<!-- HireData animation template (skill: hiredata-design-animations). One scene, everything a pure function of time t.
      Square (1:1) by default; a scene with format: '4:5' and hook: [line1, line2] gets a 180 px hook band on top (720x900).
      Open the file: it plays once, then shows a replay button. ?s=<scene> picks another scene, ?t=3.2 freezes one frame.
      scripts/render.js turns it into an MP4 (1080 px wide, 30 fps). Edit only SCENES and DEFAULT below.
@@ -158,8 +158,8 @@ const SCENES = {
       ['<div class="card mail" style="width:282px"><div class="mh"><small>From: Your agency · to Lisa</small><b>Congrats on the new job! How did we do?</b></div><div class="mb">How likely are you to recommend us to a friend?<div class="scale">' + [0,1,2,3,4,5,6,7,8,9,10].map(n=>`<span>${n}${n===9?'<em data-in="2.3">9</em>':''}</span>`).join('') + '</div><div class="ends"><span>Not likely</span><span>Very likely</span></div><div data-in="2.7" style="margin-top:10px;color:var(--deep);font-weight:600">Thanks Lisa! 🙏</div></div></div>', 22, 206, 282, .5],
       ['<div class="card" style="width:282px;position:relative"><div class="lab">Experience score · this month</div><div class="mrow">Candidates<b class="t" data-count="0,62,.8,1.9;62,64,3.5,3.9">0</b></div><div class="meter"><i data-grow="0.8,1.9" data-w="78%;80%@3.5" style="width:78%"></i></div><div class="mrow">Hiring managers<b data-count="0,48,.8,1.9">0</b></div><div class="meter"><i data-grow="0.8,1.9" style="width:66%"></i></div><div class="sub" style="margin-top:14px;font-size:12px"><span data-out="3.5">124 responses · NPS (−100 to 100)</span><span data-in="3.5" class="a" style="left:18px">125 responses · NPS (−100 to 100)</span></div><span class="badge a" data-in="3.5" style="right:14px;top:-11px">+1 response</span></div>', 416, 236, 282, .7],
     ]},
-  'gdpr-consent': { dur: 6.5, eyebrow: 'GDPR consent',
-    head: 'Consent kept up to date. <span>Automatically.</span>', sub: 'GDPR-proof, without chasing anyone.',
+  'gdpr-consent': { dur: 6.5, eyebrow: 'Consent renewal',
+    head: 'Consent kept up to date. <span>Automatically.</span>', sub: 'Asked before it expires, without chasing anyone.',
     hub: [392, 300], wires: [['M330 252 C 360 262 372 284 392 300', .9, 1.4], ['M436 322 L 446 322', 1.2, 1.4]],
     els: [
       ['<div class="card" style="width:290px"><div class="lab">Consent check</div><div class="who"><div class="av">TB</div><div><b>Tom B.</b><small>In your database since 2024</small></div></div><div class="tagwrap"><span class="tag warn" data-out="3.9">⚠ Consent expires in 14 days</span><span class="tag ok" data-in="3.9">✓ Consent valid until Oct 2027</span></div></div>', 36, 168, 290, .35],

@@ -15,6 +15,7 @@ Skill names carry the architecture. The verb after `hiredata-` says which family
 | `hiredata-create-*` | The primitives build skills compose: triggers, forms, email templates, WhatsApp templates. | `hiredata-create-forms` |
 | `hiredata-diagnose-*`, `hiredata-test-*`, `hiredata-report-*` | Operate what is live: find out why it misbehaved, check it before activation, report what it delivered. | `hiredata-diagnose-automations` |
 | `hiredata-plan-*`, `hiredata-convert-*` | The sales and partner motion: turn a problem or a scan into a plan, a conversation or a proposal. | `hiredata-convert-scan-results` |
+| `hiredata-design-*`, `designing-interfaces` | Design and content craft: work an assistant does without the MCP, or with it only to check facts, such as interfaces and animations. | `designing-interfaces`, `hiredata-design-animations` |
 | other verbs | Internal workflows such as issue reporting. | `hiredata-create-linear-issues` |
 
 ## The use-case catalog
@@ -46,7 +47,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 - `hiredata-convert-scan-results`: turn a database scan into an outreach message, a results walkthrough, or a proposal, on any ATS.
 - `hiredata-report-email-campaign`: report one email campaign: who really read and clicked, bot activity shown separately, failed addresses, and who to follow up first.
 - `designing-interfaces`: design new interfaces or redesign existing ones toward simple, user-friendly results, with the reasoning behind each change.
-- `hiredata-create-animations`: turn an agent or a recruitment flow into a short animated video (storyboard, HTML scene, MP4) that shows only what the flow really does.
+- `hiredata-design-animations`: turn an agent or a recruitment flow into a short animated video (storyboard, HTML scene, MP4) that shows only what the flow really does.
 
 The first five are distilled from HireData's pre-MCP project prompts. Treat them as a tested starting point, then validate consequential behavior against a non-production HireData workspace before relying on them operationally.
 
