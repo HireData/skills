@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Create Candidate Portal Links"
+  short_description: "Create candidate portal links"
+  default_prompt: "Use $hiredata-create-portal-links to prepare the workflow I describe and verify the proposed setup."
