@@ -42,6 +42,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 - `hiredata-diagnose-email-performance`: explain why open, click, or delivery rates fell, and turn it into advice a customer can act on.
 - `hiredata-map-staffing-lifecycle`: apply staffing and ATS domain knowledge (actors, objects, stages, timing) to interpret a request before acting.
 - `hiredata-create-linear-issues`: turn evidence, requests, prototypes, and technical notes into actionable HireData issue reports.
+- `hiredata-build-client-cv-proposal`: build or adapt a workflow that sends a candidate’s existing CV to the vacancy contact when the application enters the agreed proposal stage.
 - `hiredata-report-automation-roi`: report what live automations actually delivered, over the period they have genuinely been running.
 - `hiredata-test-forms-and-emails`: audit a form or email template against normal, missing, and invalid inputs before activation.
 - `hiredata-convert-scan-results`: turn a database scan into an outreach message, a results walkthrough, or a proposal, on any ATS.
