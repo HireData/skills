@@ -47,6 +47,7 @@ RULE_DOCS = {
     "J10": "CONTRIBUTING.md → Build the skill",
     "J11": "CONTRIBUTING.md → Add evidence",
     "J12": "evals/RUBRIC.md → Comparison gate",
+    "J13": "CONTRIBUTING.md → Review checklist",
 }
 
 
