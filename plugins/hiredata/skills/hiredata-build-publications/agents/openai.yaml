@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Build Multilingual Vacancy Publications"
+  short_description: "Build multilingual vacancy publications"
+  default_prompt: "Use $hiredata-build-publications to prepare the workflow I describe and verify the proposed setup."
