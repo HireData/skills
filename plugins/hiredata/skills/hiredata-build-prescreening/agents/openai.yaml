@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Build Candidate Prescreening"
+  short_description: "Build candidate prescreening"
+  default_prompt: "Use $hiredata-build-prescreening to prepare the workflow I describe and verify the proposed setup."
