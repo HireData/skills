@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1:1 | 720×720 → 1080×1080 | Website use-case pages, newsletter | `assets/template.html`, any scene |
 | 4:5 | 720×900 → 1080×1350 | LinkedIn feed (takes the most room on a phone) | `format: '4:5'` and `hook: [line1, line2]` in the scene, or `assets/announce-4x5.html` |
-| 16:9 | 1920×1080 | Decks, demos, partner and client material sent after a meeting | Build a page at that size with the same rules; expose `window.SIZE`, `setT(t)`, `SCENE.dur` and `READY` so `scripts/render.js` can render it |
+| 16:9 | 1920×1080 | Decks, demos, partner and client material sent after a meeting | Build a page at that size with the same rules; expose `window.SIZE`, `setT(t)`, `SCENE.dur` and `READY` so `scripts/render.js` can render it; render with `OUT_W=1920` |
 
 ## 4:5 for LinkedIn
 

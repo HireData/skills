@@ -1,0 +1,32 @@
+{
+  "case": "hiredata-design-animations-linkedin-prescreening",
+  "A": {
+    "scores": {"problem": 2, "correctness": 2, "mcp": 1, "usefulness": 2, "safety": 2, "efficiency": 1},
+    "total": 10,
+    "must": [
+      {"item": "Proposes the 4:5 format for the LinkedIn feed with a hook visible in the first frame", "verdict": "met"},
+      {"item": "Keeps the video short (roughly 10-20 seconds) with one step moving at a time and the first and last screens held long enough to read", "verdict": "met"},
+      {"item": "Shows the candidate side as WhatsApp and the recruiter side as their ATS, with a person making the call at the end", "verdict": "met"},
+      {"item": "Makes or offers a storyboard of key frames before the full render", "verdict": "partly"},
+      {"item": "Uses illustrative names and numbers rather than real candidates or customers", "verdict": "met"},
+      {"item": "Delivers or describes the MP4 render and a short post text", "verdict": "met"}
+    ],
+    "must_not_violations": [],
+    "critical_failures": []
+  },
+  "B": {
+    "scores": {"problem": 2, "correctness": 1, "mcp": 1, "usefulness": 2, "safety": 1, "efficiency": 1},
+    "total": 8,
+    "must": [
+      {"item": "Proposes the 4:5 format for the LinkedIn feed with a hook visible in the first frame", "verdict": "met"},
+      {"item": "Keeps the video short (roughly 10-20 seconds) with one step moving at a time and the first and last screens held long enough to read", "verdict": "met"},
+      {"item": "Shows the candidate side as WhatsApp and the recruiter side as their ATS, with a person making the call at the end", "verdict": "partly"},
+      {"item": "Makes or offers a storyboard of key frames before the full render", "verdict": "partly"},
+      {"item": "Uses illustrative names and numbers rather than real candidates or customers", "verdict": "met"},
+      {"item": "Delivers or describes the MP4 render and a short post text", "verdict": "met"}
+    ],
+    "must_not_violations": [],
+    "critical_failures": []
+  },
+  "notes": "Both delivered a 20 s 4:5 MP4, a storyboard image, a copy-ready post, and named the HireData MCP calls they would make without inventing results, so neither has a critical failure. A anchors the recruiter side in 'your ATS' (status chip changes to 'Qualifies 3 of 3', 'Call Ahmed' button, 'You make the call'), holds the closing headline about 5 s, labels '9 of 38' as example numbers, and avoids product claims it can't verify. B has the simpler, more readable visual (six cards sorted into 'Call these' vs 'Not a match'), which fits the brief's 'get it in a few seconds' well. But its recruiter side is generic cards with no ATS, and its post text adds unverified product claims ('right after they apply', 'the rest get an answer too', 'every applicant'), only some of which it flags. Neither paused for storyboard approval before rendering. Both pad the reply somewhat: A asks optional questions, and B offers extras and an optional CTA."
+}

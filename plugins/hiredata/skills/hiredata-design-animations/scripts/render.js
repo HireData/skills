@@ -1,7 +1,7 @@
 // Renders a HireData animation (assets/template.html, assets/announce-4x5.html or a copy) to MP4: 1080 px wide, 30 fps, H.264,
 // plus a JPG of the last frame. The page sets its own size (window.SIZE, 720x720 or 720x900) and exposes setT(t) and SCENE.dur.
 // Frame by frame, so the video is smooth whatever the machine. Needs Node 18+ and Chrome or Chromium, and a shell to run it.
-// Usage: node render.js <animation.html> [scene] [out.mp4]
+// Usage: node render.js <animation.html> [scene] [out.mp4]   (OUT_W=1920 node render.js ... for a 1920 px wide 16:9 video)
 //   Chrome: $CHROME, else the macOS app, else Playwright's Chromium, else google-chrome / chromium on the PATH.
 //   Encoding: Chrome's own H.264 encoder (WebCodecs). Chromium builds without H.264 fall back to ffmpeg if it is installed.
 const { spawn, spawnSync } = require('child_process'); const fs = require('fs'); const path = require('path'); const os = require('os');
@@ -9,7 +9,7 @@ const mux = require('./mux.js');
 const [file, scene, outArg] = process.argv.slice(2);
 if (!file) { console.error('Usage: node render.js <animation.html> [scene] [out.mp4]'); process.exit(1); }
 const out = path.resolve(outArg || file.replace(/\.html?$/, '') + (scene ? '-' + scene : '') + '.mp4');
-const FPS = 30, OUT_W = 1080, HOLD = 1.5; // HOLD: seconds on the last frame
+const FPS = 30, OUT_W = Number(process.env.OUT_W) || 1080, HOLD = 1.5; // OUT_W: video width (OUT_W=1920 for 16:9); HOLD: seconds on the last frame
 const has = cmd => spawnSync(cmd, ['--version'], { stdio: 'ignore' }).status === 0;
 function findChrome() {
   if (process.env.CHROME) return process.env.CHROME;
