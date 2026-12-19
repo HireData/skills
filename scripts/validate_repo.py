@@ -129,7 +129,17 @@ class Validator:
                 self.fail(f"{path.relative_to(ROOT)} has unsupported frontmatter: {line}")
                 continue
             key, value = line.split(":", 1)
-            fields[key.strip()] = value.strip()
+            value = value.strip()
+            if value[:1] in {'"', "'"}:
+                if len(value) < 2 or value[-1] != value[0]:
+                    self.fail(f"{path.relative_to(ROOT)} has an unclosed quote in {key.strip()}")
+                value = value[1:-1]
+            elif ": " in value or value.endswith(":") or " #" in value:
+                self.fail(
+                    f"{path.relative_to(ROOT)} {key.strip()} holds a colon or a comment sign and is not "
+                    "valid YAML unquoted; wrap the value in double quotes"
+                )
+            fields[key.strip()] = value
         if set(fields) != {"name", "description"}:
             self.fail(f"{path.relative_to(ROOT)} frontmatter must contain only name and description")
         return fields
