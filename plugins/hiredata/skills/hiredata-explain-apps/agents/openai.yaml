@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Explain Apps"
+  short_description: "Teach how apps and plugins work in HireData"
+  default_prompt: "Use $hiredata-explain-apps to walk me through adding and using an app in my HireData workspace, the way I see it on screen."
