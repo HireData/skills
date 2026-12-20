@@ -1,6 +1,6 @@
 ---
 name: hiredata-plan-activation
-description: Turn a recruitment or staffing problem into a prioritized HireData activation plan. Use when a customer, consultant, or implementation team needs to discover valuable automation use cases, connect them to user stories, assess data readiness, select channels, or decide which HireData workflows to implement first. Also use when someone asks for automation tips or ideas: suggest the use cases that fit their problem and wait for them to choose before any setup starts.
+description: "Turn a recruitment or staffing problem into a prioritized HireData activation plan. Use when a customer, consultant, or implementation team needs to discover valuable automation use cases, connect them to user stories, assess data readiness, select channels, or decide which HireData workflows to implement first. Also use when someone asks for automation tips or ideas: suggest the use cases that fit their problem and wait for them to choose before any setup starts."
 ---
 
 # Plan a HireData activation

@@ -1,6 +1,6 @@
 ---
 name: hiredata-design-animations
-description: Make short animated videos in the HireData style that show what an agent or a recruitment flow does, for LinkedIn, the website, decks, newsletters or partner material: story, storyboard, HTML scene and MP4. Use when someone asks for a HireData animation, explainer clip, motion graphic, LinkedIn video, a walkthrough video for a use case, a partner-branded version, or wants an existing one changed, slowed down or re-rendered.
+description: "Make short animated videos in the HireData style that show what an agent or a recruitment flow does, for LinkedIn, the website, decks, newsletters or partner material: story, storyboard, HTML scene and MP4. Use when someone asks for a HireData animation, explainer clip, motion graphic, LinkedIn video, a walkthrough video for a use case, a partner-branded version, or wants an existing one changed, slowed down or re-rendered."
 ---
 
 # Design HireData animations
