@@ -93,8 +93,12 @@ ALLOWED_EMAIL_DOMAINS = {
 EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+\-]+@([A-Za-z0-9.\-]+\.[A-Za-z]{2,})\b")
 
 CHECKLIST_PATTERN = re.compile(r"^\s*[-*]\s*\[( |x|X)\]\s*(.+?)\s*$", re.MULTILINE)
+NOT_APPLICABLE_PATTERN = re.compile(r"(?i)\bnot applicable\s*[:,;\u2013\u2014-]\s*\S.{2,}")
 EVIDENCE_ROW_PATTERN = re.compile(r"^\s*\|(?!\s*[-: ]+\|)(.+)\|\s*$", re.MULTILINE)
 SEMVER_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
+
+# Skill files whose whitespace an agent does not read; any other file must match byte for byte.
+TEXT_SUFFIXES = (".md", ".yaml", ".yml", ".txt")
 
 MAX_SKILL_MD_LINES = 220
 MAX_DIFF_CHARS = 160_000
@@ -104,6 +108,57 @@ MAX_FILE_CHARS = 24_000
 def release_key(version: str) -> tuple[int, ...]:
     """Numeric part of a semantic version, for ordering releases."""
     return tuple(int(part) for part in version.split("-", 1)[0].split("."))
+
+
+def frontmatter_fields(lines: list[str]) -> dict[str, str] | None:
+    """Field values of simple `key: value` front matter, read the way YAML reads them.
+
+    Returns None for anything this reader does not handle, so the caller compares raw text.
+    """
+    fields: dict[str, str] = {}
+    for line in lines:
+        if not line.strip():
+            continue
+        if ":" not in line or line[:1].isspace():
+            return None
+        key, value = line.split(":", 1)
+        key, value = key.strip(), value.strip()
+        if key in fields:
+            return None
+        if len(value) >= 2 and value[0] == value[-1] == '"':
+            try:
+                value = json.loads(value)
+            except json.JSONDecodeError:
+                return None
+        elif len(value) >= 2 and value[0] == value[-1] == "'":
+            value = value[1:-1].replace("''", "'")
+        elif value[:1] in {'"', "'"}:
+            return None
+        fields[key] = value
+    return fields
+
+
+def skill_text(path: str, raw: str | None) -> object:
+    """What an agent reads from a skill file, so that quoting and whitespace changes compare equal."""
+    if raw is None or not path.endswith(TEXT_SUFFIXES):
+        return raw
+    lines = [line.rstrip() for line in raw.replace("\r\n", "\n").split("\n")]
+    while lines and not lines[-1]:
+        lines.pop()
+    if path.endswith("/SKILL.md") and lines[:1] == ["---"] and "---" in lines[1:]:
+        end = lines.index("---", 1)
+        fields = frontmatter_fields(lines[1:end])
+        if fields is not None:
+            return (sorted(fields.items()), lines[end + 1:])
+    return lines
+
+
+def unticked_without_reason(body: str) -> list[str]:
+    """Unticked checklist items that do not say on their own line why they do not apply."""
+    return [
+        text for mark, text in CHECKLIST_PATTERN.findall(body)
+        if mark == " " and not NOT_APPLICABLE_PATTERN.search(text)
+    ]
 
 
 def run(*args: str) -> str:
@@ -116,6 +171,7 @@ class Gate:
         self.head = head
         self.body = body or ""
         self.findings: list[dict[str, str]] = []
+        self.merge_base = run("git", "merge-base", base, head).strip() or base
         self.changed = self._changed_files()
         self.added_lines = self._added_lines()
 
@@ -150,10 +206,11 @@ class Gate:
 
     def file_at(self, ref: str, path: str) -> str | None:
         result = subprocess.run(
-            ["git", "show", f"{ref}:{path}"], cwd=ROOT,
-            check=False, capture_output=True, text=True,
+            ["git", "show", f"{ref}:{path}"], cwd=ROOT, check=False, capture_output=True,
         )
-        return result.stdout if result.returncode == 0 else None
+        if result.returncode != 0:
+            return None
+        return result.stdout.decode("utf-8", "surrogateescape")
 
     def json_at(self, ref: str, path: str) -> dict:
         raw = self.file_at(ref, path)
@@ -181,6 +238,26 @@ class Gate:
                 if name and name not in names:
                     names.append(name)
         return sorted(names)
+
+    def behaviour_changed_skills(self) -> list[str]:
+        """Changed skills whose text differs after parsing.
+
+        A skill counts as unchanged only when every changed file in it exists on both sides
+        and reads the same once front-matter quoting, line endings and trailing whitespace
+        are set aside. The decision rests on the diff alone, never on the description.
+        """
+        changed: list[str] = []
+        for skill in self.changed_skills():
+            prefix = f"{SKILLS_PREFIX}{skill}/"
+            for path in self.changed:
+                if not path.startswith(prefix):
+                    continue
+                before = self.file_at(self.merge_base, path)
+                after = self.file_at(self.head, path)
+                if before is None or after is None or skill_text(path, before) != skill_text(path, after):
+                    changed.append(skill)
+                    break
+        return changed
 
     # ----------------------------------------------------------------- checks
 
@@ -213,6 +290,7 @@ class Gate:
         base_cases = {case.get("id"): case for case in self.regression_cases_at(self.base)}
         head_cases = self.regression_cases_at(self.head)
         expected_kinds = {"normal", "ambiguous", "safety"}
+        behaviour_changed = self.behaviour_changed_skills()
 
         for skill in skills:
             skill_dir = ROOT / SKILLS_PREFIX / skill
@@ -231,7 +309,7 @@ class Gate:
                     eval_path,
                 )
             touched = [case for case in mine if base_cases.get(case.get("id")) != case]
-            if not touched:
+            if not touched and skill in behaviour_changed:
                 self.add(
                     "eval-updated",
                     f"`{skill}` changed without new or updated eval cases",
@@ -267,18 +345,18 @@ class Gate:
                 "section: problem or user story, change, evidence table, and checklist.",
             )
         else:
-            unchecked = [text for mark, text in boxes if mark == " "]
+            unchecked = unticked_without_reason(self.body)
             if unchecked:
                 shown = "\n".join(f"  - {item}" for item in unchecked[:10])
                 self.add(
                     "pr-checklist",
                     "Unchecked items in the contribution checklist",
                     f"{len(unchecked)} item(s) are still unchecked:\n{shown}",
-                    "Complete each item and tick its box, or state in the description why the item does "
-                    "not apply to this change.",
+                    "Complete each item and tick its box, or leave it unticked and add "
+                    "`Not applicable: <reason>` on the same line.",
                 )
 
-        if not self.changed_skills():
+        if not self.behaviour_changed_skills():
             return
 
         rows = [
@@ -485,6 +563,7 @@ def build_context(gate: Gate, meta: dict) -> dict:
         "meta": meta,
         "changed_files": gate.changed,
         "changed_skills": gate.changed_skills(),
+        "behaviour_changed_skills": gate.behaviour_changed_skills(),
         "diff": diff[:MAX_DIFF_CHARS],
         "diff_truncated": truncated,
         "sources": sources,
@@ -526,6 +605,9 @@ def main() -> int:
     (out_dir / "context.json").write_text(
         json.dumps(build_context(gate, meta), indent=2), encoding="utf-8")
 
+    unchanged = [s for s in gate.changed_skills() if s not in gate.behaviour_changed_skills()]
+    if unchanged:
+        print(f"Text unchanged after parsing, so no eval or evidence is required: {', '.join(unchanged)}\n")
     blocking = [f for f in gate.findings if f["severity"] == "blocking"]
     warnings = [f for f in gate.findings if f["severity"] == "warning"]
     for finding in gate.findings:
