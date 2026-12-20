@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import check_pr_rules
 from check_pr_rules import Gate, skill_text, unticked_without_reason
@@ -77,6 +81,27 @@ class SkillTextTest(unittest.TestCase):
             skill_text(REFERENCE, "---\nkey: value\n---\n"),
             skill_text(REFERENCE, '---\nkey: "value"\n---\n'),
         )
+
+
+    def test_other_files_compare_byte_for_byte(self) -> None:
+        asset = f"{check_pr_rules.SKILLS_PREFIX}{SKILL}/assets/logo.png"
+        self.assertNotEqual(skill_text(asset, "\x89PNG \n"), skill_text(asset, "\x89PNG\n"))
+
+
+class FileAtTest(unittest.TestCase):
+    def test_binary_content_reads_without_error(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n\xff\xfe")
+            for command in (
+                ["git", "init", "-q"],
+                ["git", "add", "logo.png"],
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "t"],
+            ):
+                subprocess.run(command, cwd=root, check=True)
+            with mock.patch.object(check_pr_rules, "ROOT", root):
+                content = Gate.__new__(Gate).file_at("HEAD", "logo.png")
+        self.assertEqual(content.encode("utf-8", "surrogateescape"), b"\x89PNG\r\n\x1a\n\xff\xfe")
 
 
 class ChecklistTest(unittest.TestCase):

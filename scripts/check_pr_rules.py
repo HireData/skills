@@ -97,6 +97,9 @@ NOT_APPLICABLE_PATTERN = re.compile(r"(?i)\bnot applicable\s*[:,;\u2013\u2014-]\
 EVIDENCE_ROW_PATTERN = re.compile(r"^\s*\|(?!\s*[-: ]+\|)(.+)\|\s*$", re.MULTILINE)
 SEMVER_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 
+# Skill files whose whitespace an agent does not read; any other file must match byte for byte.
+TEXT_SUFFIXES = (".md", ".yaml", ".yml", ".txt")
+
 MAX_SKILL_MD_LINES = 220
 MAX_DIFF_CHARS = 160_000
 MAX_FILE_CHARS = 24_000
@@ -137,8 +140,8 @@ def frontmatter_fields(lines: list[str]) -> dict[str, str] | None:
 
 def skill_text(path: str, raw: str | None) -> object:
     """What an agent reads from a skill file, so that quoting and whitespace changes compare equal."""
-    if raw is None:
-        return None
+    if raw is None or not path.endswith(TEXT_SUFFIXES):
+        return raw
     lines = [line.rstrip() for line in raw.replace("\r\n", "\n").split("\n")]
     while lines and not lines[-1]:
         lines.pop()
@@ -203,10 +206,11 @@ class Gate:
 
     def file_at(self, ref: str, path: str) -> str | None:
         result = subprocess.run(
-            ["git", "show", f"{ref}:{path}"], cwd=ROOT,
-            check=False, capture_output=True, text=True,
+            ["git", "show", f"{ref}:{path}"], cwd=ROOT, check=False, capture_output=True,
         )
-        return result.stdout if result.returncode == 0 else None
+        if result.returncode != 0:
+            return None
+        return result.stdout.decode("utf-8", "surrogateescape")
 
     def json_at(self, ref: str, path: str) -> dict:
         raw = self.file_at(ref, path)
