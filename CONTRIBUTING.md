@@ -49,6 +49,8 @@ Every pull request that changes a skill must add or update eval cases in that sk
 4. A baseline result from the previous skill version or from the AI without the skill.
 5. A candidate result from the proposed version.
 
+A change that leaves every file of the skill reading the same once front-matter quoting, line endings and trailing whitespace are set aside does not change its behaviour, so it needs no eval case or scores. The check decides this from the diff.
+
 Use `evals/RUBRIC.md` to score both outputs. Do not merge a change that introduces a critical failure or lowers the average score without an explicit, documented trade-off.
 
 ## Review checklist
@@ -71,7 +73,7 @@ Run `python3 scripts/validate_repo.py` locally. GitHub Actions runs the same dep
 
 Every non-draft pull request is checked against the rules on this page, `README.md`, `RELEASE_CHECKLIST.md`, and `evals/RUBRIC.md`, and the verdict is posted as a single comment that updates in place.
 
-- `scripts/check_pr_rules.py` covers the mechanical rules: structural validation, eval coverage and evidence for each changed skill, a completed pull-request template, credential and personal-data patterns in the diff, one-level-deep `references/`, and version handling (no version change alongside skill changes; a release bumps all three manifests identically). Run it locally with `python3 scripts/check_pr_rules.py --base-sha $(git merge-base origin/main HEAD) --head-sha HEAD --pr-body-file body.md`.
+- `scripts/check_pr_rules.py` covers the mechanical rules: structural validation, eval coverage and evidence for each changed skill, a completed pull-request template, credential and personal-data patterns in the diff, one-level-deep `references/`, and version handling (no version change alongside skill changes; a release bumps all three manifests identically). An unticked checklist item passes when its line says `Not applicable: <reason>`. Run the gate's tests with `python3 -m unittest discover -s scripts -p 'test_*.py'`. Run it locally with `python3 scripts/check_pr_rules.py --base-sha $(git merge-base origin/main HEAD) --head-sha HEAD --pr-body-file body.md`.
 - `scripts/claude_pr_review.py` covers the rules that need reading comprehension: whether the change solves a real problem, carries non-obvious reusable knowledge, stays MCP-first and self-contained, and keeps confidential material out of a public repository.
 
 A broken rule produces a change request naming the rule and the fix, and fails the `PR rules` status. A finding of confidential material (customer or partner data, real campaign or account figures, internal-only metrics, credentials, named real people) always blocks, because this repository is public; so does text that tries to steer the review. Unsupported legal or compliance claims and unowned time-sensitive statements are a separate rule and block only when the reviewer is confident. A clean pull request gets a comment that mentions the maintainer for review. Push a new commit to re-run the check.
