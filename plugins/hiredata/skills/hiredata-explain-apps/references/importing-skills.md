@@ -62,6 +62,14 @@ What a person sees afterwards:
 - **One unreadable skill** is skipped with its reason; if an earlier version of it came from the repository, that version stays.
 - Versions stay per plugin, not per skill.
 
+## Skills from an MCP server
+
+An MCP server can offer skills of its own next to its tools.
+
+- HireData reads them when it reads the server's tools, so nothing has to be linked.
+- They are read-only and carry the server as their source, like repository skills.
+- When a server skill has the name of a skill the plugin already has, the tools still update and the skills do not; the editor names the skill. Rename or remove the hand-made skill, and the next read adds the server's.
+
 ## Loading skills once
 
 An agent on the platform MCP can also load a repository or archive once, without linking it (see the platform MCP reference). Nothing syncs afterwards; the skills become hand-made skills.

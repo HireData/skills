@@ -11,5 +11,7 @@ Say these plainly when someone asks for them, and offer the nearest thing that w
 - **Only super admins bind a native app** to a plugin. Partners cannot.
 - **The HireData app cannot be disabled, removed, retired or suspended.**
 - **A partner cannot approve its own versions.** Its customers get a version only after HireData approves it; the partner's own workspaces can try it before that.
+- **A skill's scripts are read, not run.** The agent can read every file of a skill, scripts included, and follow what they say; it cannot execute them.
+- **A file of a hand-made skill cannot be edited in place.** Remove the file and add the changed one. The instructions themselves can be edited.
 - **Nobody edits a repository skill in HireData.** Change it in the repository, or unlink the repository to make its skills hand-made.
 - **Members cannot add, disable or remove apps, or loosen a tool permission.** They can request an app and tighten permissions for themselves.
