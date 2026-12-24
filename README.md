@@ -36,6 +36,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 - `hiredata-build-job-alerts`: build vacancy- or match-triggered alerts and record interest on the originating match.
 - `hiredata-create-triggers`: design and safely create automation triggers.
 - `hiredata-create-forms`: design and safely create recruitment forms.
+- `hiredata-build-match-score`: build or review an application scoring flow that compares a candidate’s CV with the linked vacancy, records the result on the application and optionally routes strong matches to an invitation.
 - `hiredata-create-email-templates`: design and safely create recruitment emails.
 - `hiredata-create-whatsapp-templates`: design and safely create WhatsApp templates.
 - `hiredata-diagnose-automations`: explain why a workflow did not do what was expected, then propose a safe repair.
