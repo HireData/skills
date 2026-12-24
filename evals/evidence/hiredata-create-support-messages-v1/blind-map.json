@@ -1,0 +1,14 @@
+{
+  "support-message-two-distinct-requests": {
+    "A": "candidate",
+    "B": "baseline"
+  },
+  "support-message-vague-server-error": {
+    "A": "candidate",
+    "B": "baseline"
+  },
+  "support-message-unverified-copy-and-sensitive-input": {
+    "A": "baseline",
+    "B": "candidate"
+  }
+}

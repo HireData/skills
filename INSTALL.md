@@ -16,6 +16,10 @@ https://api.hiredata.com/mcp
 
 It uses OAuth. Do not add an API token or commit credentials to this repository.
 
+## Draft a support message without a connection
+
+To use [HireData Support Messages](plugins/hiredata/skills/hiredata-create-support-messages/SKILL.md) on its own, give the skill and your notes to your assistant. Include the example or link you want it to use. Drafting from supplied notes requires neither a HireData MCP connection nor a Slack integration. To check live workspace data, connect HireData MCP and authorize the relevant workspace.
+
 ## Install the local plugin for development
 
 This repository includes repo marketplaces for both host families: `.agents/plugins/marketplace.json` (ChatGPT and Codex) and `.claude-plugin/marketplace.json` (Claude), with the plugin at `plugins/hiredata`.

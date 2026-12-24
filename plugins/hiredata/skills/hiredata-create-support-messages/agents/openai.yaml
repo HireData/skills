@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Support Messages"
+  short_description: "Turn rough notes into clear HireData support messages"
+  default_prompt: "Use $hiredata-create-support-messages to turn my notes into a short support message with the ask first and a direct link to the evidence."
