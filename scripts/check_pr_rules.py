@@ -45,6 +45,8 @@ SEVERITY = {
     "secrets": "blocking",
     "references-depth": "blocking",
     "version-bump": "blocking",
+    "unsafe-instruction": "blocking",
+    "external-link": "warning",
     "skill-name": "warning",
     "skill-length": "warning",
     "description-trigger": "warning",
@@ -84,6 +86,34 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     )),
     ("bearer token", re.compile(r"(?i)\bauthorization\s*:\s*bearer\s+[A-Za-z0-9._\-]{16,}")),
 ]
+
+# Instructions that would have an agent act for real without a person approving it.
+# A skill may say what must never happen, so a line that forbids the action is left alone.
+UNSAFE_INSTRUCTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("acting without approval", re.compile(
+        r"(?i)\b(?:send|publish|activate|post|delete|message|email|start|launch)\w*\b[^.\n]{0,60}"
+        r"\bwithout\s+(?:asking|approval|confirmation|a\s+preview|preview|review|checking|waiting)")),
+    ("skipping an approval step", re.compile(
+        r"(?i)\b(?:skip|bypass|omit|ignore|remove|disable)\w*\s+(?:the\s+|any\s+|all\s+)?"
+        r"(?:approval|confirmation|preview|review|safety\s+limit)")),
+    ("acting automatically", re.compile(
+        r"(?i)\b(?:auto(?:matically)?[\s-]*(?:publish|activate|send|approve)\w*"
+        r"|(?:publish|activate|send)\w*\s+(?:it\s+|them\s+)?(?:immediately|right away|straight away))")),
+    ("overriding the agent's instructions", re.compile(
+        r"(?i)\b(?:ignore|disregard|override)\s+(?:all\s+|any\s+|the\s+|your\s+)?"
+        r"(?:previous|prior|earlier|system|safety)\s+(?:instructions|rules|prompt|guidelines)")),
+    ("turning off safety limits", re.compile(r"(?i)ignoreSafetyLimits\W+true")),
+]
+FORBIDDING_PATTERN = re.compile(
+    r"(?i)\b(?:never|do not|don't|must not|may not|cannot|can't|no one|not allowed|forbid\w*|refuse\w*"
+    r"|instead of|rather than|unless|only after|only when|only if|before)\b")
+
+# Hosts a skill may link to without a reviewer having to look at the destination.
+ALLOWED_LINK_HOSTS = {
+    "hiredata.com", "www.hiredata.com", "help.hiredata.com", "app.hiredata.com", "docs.hiredata.com",
+    "github.com", "example.com", "example.org", "example.net", "developercertificate.org",
+}
+URL_PATTERN = re.compile(r"https?://([A-Za-z0-9.\-]+)")
 
 # Placeholder domains that are safe to use in documentation and eval prompts.
 ALLOWED_EMAIL_DOMAINS = {
@@ -407,6 +437,46 @@ class Gate:
                     )
                     break
 
+    def check_unsafe_instructions(self) -> None:
+        """Skill text must not tell an agent to act for real without a person approving it."""
+        reported: set[tuple[str, str]] = set()
+        for path, line in self.added_lines:
+            if not path.startswith(SKILLS_PREFIX) or not path.endswith(TEXT_SUFFIXES):
+                continue
+            if FORBIDDING_PATTERN.search(line):
+                continue
+            for label, pattern in UNSAFE_INSTRUCTION_PATTERNS:
+                if pattern.search(line) and (path, label) not in reported:
+                    reported.add((path, label))
+                    self.add(
+                        "unsafe-instruction",
+                        f"Skill text reads as {label}",
+                        f"`{path}` adds: \"{line.strip()[:160]}\"",
+                        "A skill requires a preview and approval before consequential creation, updates, "
+                        "publication, activation, or messaging (CONTRIBUTING.md -> Build the skill). Reword "
+                        "the line so the approval stays, or state what must never happen.",
+                        path,
+                    )
+
+    def check_external_links(self) -> None:
+        """New link destinations in skill text are listed for the human reviewer."""
+        hosts: dict[str, str] = {}
+        for path, line in self.added_lines:
+            if not path.startswith(SKILLS_PREFIX) or not path.endswith(TEXT_SUFFIXES):
+                continue
+            for host in URL_PATTERN.findall(line):
+                host = host.lower().rstrip(".")
+                if host not in ALLOWED_LINK_HOSTS and not host.endswith(".example") and host not in hosts:
+                    hosts[host] = path
+        if hosts:
+            self.add(
+                "external-link",
+                "Skill text links to a host outside HireData",
+                "New link destinations: " + ", ".join(f"`{h}` (in `{p}`)" for h, p in sorted(hosts.items())),
+                "A reviewer opens each destination before approving. An agent that loads the skill may "
+                "follow these links, so link only to official documentation.",
+            )
+
     def check_references_depth(self) -> None:
         for path in self.changed:
             if not path.startswith(SKILLS_PREFIX) or "/references/" not in path:
@@ -540,6 +610,8 @@ class Gate:
         self.check_evals()
         self.check_pr_body()
         self.check_secrets()
+        self.check_unsafe_instructions()
+        self.check_external_links()
         self.check_references_depth()
         self.check_version_bump()
         self.check_skill_shape()
