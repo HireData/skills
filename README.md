@@ -11,6 +11,7 @@ Skill names carry the architecture. The verb after `hiredata-` says which family
 | Family | Job | Examples |
 |---|---|---|
 | `hiredata-map-*` | Foundation knowledge an agent needs before acting: actors, objects, stages, timing. | `hiredata-map-staffing-lifecycle` |
+| `hiredata-ats-<handle>` | One per ATS: how that system behaves through HireData, plus its wiring for each use case. The `<handle>` is the HireData core app name. | `hiredata-ats-carerix` |
 | `hiredata-build-<slug>` | One per use case: a guided intake plus construction of that use case's automation, forms and messages. The `<slug>` is the use case's canonical slug from `catalog/use-cases.json`. | `hiredata-build-prescreening` |
 | `hiredata-create-*` | The primitives build skills compose: triggers, forms, email templates, WhatsApp templates. | `hiredata-create-forms` |
 | `hiredata-diagnose-*`, `hiredata-test-*`, `hiredata-report-*` | Operate what is live: find out why it misbehaved, check it before activation, report what it delivered. | `hiredata-diagnose-automations` |
@@ -24,13 +25,19 @@ Skill names carry the architecture. The verb after `hiredata-` says which family
 
 A complete use case is a **kit**: a video (how it works), a build skill (an assistant configures it) and an intake (the customer configures it). The catalog is where a kit's three parts are linked, and `scripts/validate_repo.py` enforces that every `hiredata-build-<slug>` skill has a catalog row.
 
-### One skill per use case, one reference per ATS
+### One skill per use case, one folder per ATS
 
-A use case is the same job in every ATS; what differs is the wiring: field names, trigger events, match stages, template IDs. So there is **one build skill per use case** and, inside it, **one reference file per ATS** (`references/carerix.md`, later `references/bullhorn.md`). The skill's `SKILL.md` carries the ATS-independent workflow and routes to the reference for the ATS named in the request or found in the workspace. Videos are recorded per ATS and linked from the catalog's `ats` entries, not stored in the repository. An ATS name never appears in a skill name. Split a use case into separate skills only when an ATS's procedure diverges so far that the shared `SKILL.md` stops being readable.
+A use case is the same job in every ATS; what differs is the wiring: field names, trigger events, match stages, template IDs. So there are two kinds of folder:
+
+- **One build skill per use case** (`hiredata-build-<slug>`). Its `SKILL.md` carries the workflow that is the same in every ATS.
+- **One folder per ATS** (`hiredata-ats-<handle>`, for example `hiredata-ats-carerix`). Its `SKILL.md` says how that system behaves for any use case: which objects can start a flow and which can be searched, how stages, pools and contacts are reached, known limits. Its `references/<slug>.md` files hold the wiring of each use case in that system.
+
+A build skill names the ATS folder and file to open for the workspace's ATS, and says what to verify through the MCP when that folder is not there. Everything about one ATS is in one place, so adding an ATS is adding one folder, and nobody has to edit a build skill to contribute knowledge about a system. Videos are recorded per ATS and linked from the catalog's `ats` entries, not stored in the repository.
 
 ## Seed skills
 
 - `hiredata-plan-activation`: turn a client problem into a prioritized activation plan.
+- `hiredata-ats-carerix`: what is specific to Carerix, for any use case, plus its wiring for each use case.
 - `hiredata-build-meeting-reminders`: remind candidates about booked meetings and suppress stale reminders after changes.
 - `hiredata-build-ad-inflow`: link ad leads to vacancies, preserve attribution and record WhatsApp screening results.
 - `hiredata-build-job-alerts`: build vacancy- or match-triggered alerts and record interest on the originating match.
@@ -58,7 +65,7 @@ The first five are distilled from HireData's pre-MCP project prompts. Treat them
 ```text
 plugins/hiredata/          Plugin package (Codex and Claude manifests)
 plugins/hiredata/skills/   Installable, self-contained skills, named by family
-catalog/use-cases.json     One row per use case: slug, website, build skill, templates, scan findings, intake, library, per-ATS reference and video
+catalog/use-cases.json     One row per use case: slug, website, build skill, templates, scan findings, intake, library, per-ATS wiring file and video
 .agents/plugins/           Repo marketplace for ChatGPT and Codex
 .claude-plugin/            Repo marketplace for Claude
 evals/                     Behavioral regression cases (one file per skill) and rubric

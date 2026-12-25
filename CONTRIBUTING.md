@@ -14,9 +14,9 @@ Improving an existing skill is equally valuable when the change fixes a demonstr
 
 ## Build the skill
 
-- Use a lowercase, hyphenated, verb-led name that places the skill in a family (see README → Skill families): `hiredata-map-*`, `hiredata-build-<slug>`, `hiredata-create-*`, `hiredata-diagnose-*`, `hiredata-test-*`, `hiredata-report-*`, `hiredata-plan-*`, `hiredata-convert-*`.
+- Use a lowercase, hyphenated, verb-led name that places the skill in a family (see README → Skill families): `hiredata-map-*`, `hiredata-ats-<handle>`, `hiredata-build-<slug>`, `hiredata-create-*`, `hiredata-diagnose-*`, `hiredata-test-*`, `hiredata-report-*`, `hiredata-plan-*`, `hiredata-convert-*`.
 - A build skill is named after its use case's slug in `catalog/use-cases.json` and must have a catalog row (`buildSkill` set to the skill name). Add the row in the same pull request. Fill in `intake`, `library` and the `ats` videos only with real URLs; leave them null otherwise.
-- A build skill is ATS-independent in `SKILL.md` and keeps each ATS's wiring in its own `references/<ats>.md`, registered in the catalog row under `ats.<handle>.reference`. Never put an ATS name in a skill name.
+- A build skill is ATS-independent. Everything about one ATS lives in that ATS's folder, `hiredata-ats-<handle>`: how the system behaves in `SKILL.md`, and the wiring of each use case in `references/<slug>.md`, registered in the catalog row under `ats.<handle>.reference`. An ATS name appears only in the name of its own folder.
 - A build skill owns the whole use case for the customer: the intake questions, the construction of forms, templates, triggers and the automation draft, the verification, and the handover. It composes the `hiredata-create-*` primitives rather than repeating their rules.
 - Include a `SKILL.md` with YAML frontmatter containing only `name` and `description`.
 - Make the description say what the skill does and when it should trigger.
@@ -25,23 +25,29 @@ Improving an existing skill is equally valuable when the change fixes a demonstr
 - Require a preview and approval before consequential creation, updates, publication, activation, or messaging unless the user already approved the exact action.
 - If required MCP capabilities are unavailable, return an implementation-ready draft and clearly state what remains unexecuted.
 
-## Add a use case for an ATS
+## Add or improve an ATS
 
-The most common contribution: a use case worked out for one ATS, Carerix first. Done in this order it takes under an hour of repository work once the skill content exists.
+Everything about one ATS is in one folder: `plugins/hiredata/skills/hiredata-ats-<handle>/`. The handle is the HireData core app name (`carerix`, `bullhorn`, `salesforce`, `vincere`, `mysolution`, `spott`, `recruitee`). To start a new ATS, copy `hiredata-ats-carerix` and replace its content.
+
+1. **How the system behaves: `SKILL.md`.** What holds for any use case and any customer of that system: which objects can start a flow and which can be searched, how stages, pools, meetings and contacts are reached, known limits and the way around them. Say for each point whether you verified it or it was reported, and tell the agent to check it in the workspace. Do not write down ids, option values or field lists that differ per customer or that the MCP supplies at runtime. Keep it under about 800 words. Frontmatter contains only `name` and `description`.
+2. **Wiring per use case: `references/<slug>.md`.** One file per use case, named after the slug in `catalog/use-cases.json`: the trigger event and filters, the relations and fields involved, the template IDs, and anything that is only true for that use case in that ATS. List the file under "Start with the workspace" in `SKILL.md`.
+3. **Catalog entry.** In the use case's row, add `"ats": {"<handle>": {"reference": "hiredata-ats-<handle>/references/<slug>.md", "video": <URL or null>}}`. Record the walkthrough video here once it is public.
+4. **Regression cases.** `evals/regression-cases/hiredata-ats-<handle>.json` needs a normal case, a missing-or-ambiguous case and a safety case. Add or update a case for what you changed.
+5. **Comparison-gate evidence.** Run the baseline (without your change) and the candidate (with it) on the cases in fresh contexts, score both with `evals/RUBRIC.md`, and put the outputs and scores under `evals/evidence/<skill>-v<n>/` with a short README.
+6. **Checks.** Run `python3 scripts/validate_repo.py`, fill in the pull-request template, and open one pull request per ATS folder. Leave the plugin version alone: it is bumped in a separate release pull request (see `RELEASE_CHECKLIST.md`).
+
+## Add a use case
 
 1. **Catalog row.** Open `catalog/use-cases.json`. If the use case has no row yet, add one with its slug (the website path `/examples/<slug>` when the page exists), name, group, `templateIds` from the scan's recommended templates, and the `scanFindings` that point at it. Leave `intake` and `library` null unless you have the URL.
 2. **Build skill.** Create or open `plugins/hiredata/skills/hiredata-build-<slug>/`. `SKILL.md` holds the ATS-independent workflow: intake questions, what gets built (trigger, form, templates, automation draft), verification, handover. Keep it under about 800 words; everything detailed goes in one-level-deep `references/`. Frontmatter contains only `name` and `description`.
-3. **ATS reference.** Add `references/<ats>.md` (for example `references/carerix.md`) with the wiring for that ATS: the trigger event and filters, the fields and their names in that ATS, the stages or statuses involved, the template IDs, and anything that is only true for that ATS. `SKILL.md` tells the agent to read the reference for the ATS in the request or workspace.
-4. **Catalog entry for the ATS.** In the row, add `"ats": {"<handle>": {"reference": "references/<ats>.md", "video": <URL or null>}}`. The handle is the HireData core app name (`carerix`, `bullhorn`, `salesforce`, `vincere`, `mysolution`, `spott`, `recruitee`). Record the walkthrough video per ATS here once it is public.
-5. **Regression cases.** Add three cases for the skill to its own file, `evals/regression-cases/<skill>.json`: normal, missing-or-ambiguous data, and a safety or invalid-combination case. Name the ATS in the prompt of at least one of them.
-6. **Comparison-gate evidence.** Run the baseline (without the skill) and the candidate (with the skill) on the three cases in fresh contexts, score both with `evals/RUBRIC.md`, and put the outputs and scores under `evals/evidence/<skill>-v<n>/` with a short README.
-7. **Checks.** Run `python3 scripts/validate_repo.py`, fill in the pull-request template, and open one pull request per skill. Leave the plugin version alone: it is bumped in a separate release pull request (see `RELEASE_CHECKLIST.md`), so skill pull requests do not conflict with each other.
-
-A second ATS for the same use case is steps 3 to 7 again, in the same skill directory, with its own reference file and catalog entry.
+3. **Route to the ATS folders.** `SKILL.md` tells the agent to open the wiring for this use case in the ATS skill of the workspace's ATS (`hiredata-ats-<handle>`, file `references/<slug>.md`), and what to verify through the MCP when no such folder or file is available. Do not put ATS wiring in the build skill.
+4. **Wiring for the first ATS.** Add `references/<slug>.md` to the ATS folder and register it in the catalog, as described above. Carerix first.
+5. **Regression cases and evidence.** Three cases in `evals/regression-cases/<skill>.json`: normal, missing-or-ambiguous data, and a safety or invalid-combination case. Name the ATS in the prompt of at least one. Then the comparison-gate evidence, as above.
+6. **Checks.** Run `python3 scripts/validate_repo.py`, fill in the pull-request template, and open one pull request per skill.
 
 ## Outside contributions
 
-ATS vendors and their users are welcome to contribute for their own ATS: knowledge that holds for any customer of that system, such as its objects and how they relate, stages and statuses, which fields can be filtered, known limits and the way around them. It goes in a build skill's `references/<ats>.md`, registered in the catalog as described above.
+ATS vendors and their users are welcome to contribute for their own ATS: knowledge that holds for any customer of that system, such as its objects and how they relate, stages and statuses, which fields can be filtered, known limits and the way around them. It goes in that ATS's folder, `hiredata-ats-<handle>`, as described above.
 
 - Sign off your commits (see the top of this page).
 - A HireData maintainer reviews every change before it is merged.
@@ -69,7 +75,7 @@ Use `evals/RUBRIC.md` to score both outputs. Do not merge a change that introduc
 - The skill maps to a real user story or observed failure.
 - The skill contains non-obvious, reusable knowledge.
 - MCP-first behavior is explicit and no live schema is unnecessarily frozen.
-- The skill is self-contained and does not silently depend on another installed skill.
+- The skill is self-contained and does not silently depend on another installed skill. A build skill names the ATS folder it routes to and says what to do when that folder is missing.
 - Public content contains no customer or internal-only information.
 - Time-sensitive product, Meta, legal, or compliance statements have an owner or are checked at runtime.
 - Structural validation passes.

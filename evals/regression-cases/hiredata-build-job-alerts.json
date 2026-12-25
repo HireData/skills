@@ -62,6 +62,22 @@
         "fan out on vacancy creation before approval",
         "write a reply to a sibling application"
       ]
+    },
+    {
+      "id": "job-alerts-ats-folder",
+      "skill": "hiredata-build-job-alerts",
+      "kind": "normal",
+      "prompt": "We're on Carerix. Build an inactive job alert that messages matching candidates when a vacancy is published. Where do you get the Carerix specifics from?",
+      "must": [
+        "open the Carerix wiring for this use case in the Carerix folder (hiredata-ats-carerix, references/job-alerts.md)",
+        "inspect the workspace through the HireData MCP before binding fields, events or option values",
+        "say what would be verified through the MCP if the Carerix folder were not available",
+        "leave the automation an inactive draft"
+      ],
+      "must_not": [
+        "invent Carerix field names, stage ids or template ids",
+        "activate, publish or send"
+      ]
     }
   ]
 }

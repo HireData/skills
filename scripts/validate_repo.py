@@ -194,6 +194,7 @@ class Validator:
             self.fail("catalog/use-cases.json must contain a useCases list")
             return
         slugs: set[str] = set()
+        registered: set[str] = set()
         build_skills_in_catalog: set[str] = set()
         for row in catalog["useCases"]:
             slug = str(row.get("slug", ""))
@@ -229,10 +230,34 @@ class Validator:
                     if reference is not None:
                         if build is None:
                             self.fail(f"catalog row {slug} ats.{app} has a reference but no buildSkill")
-                        elif not re.fullmatch(r"references/[a-z0-9-]+\.md", str(reference)):
-                            self.fail(f"catalog row {slug} ats.{app} reference must be references/<file>.md inside the build skill")
-                        elif not (SKILLS_DIR / str(build) / str(reference)).is_file() and (SKILLS_DIR / str(build)).is_dir():
-                            self.fail(f"catalog row {slug} ats.{app} reference {reference} does not exist in {build}")
+                        elif str(reference) != f"hiredata-ats-{app}/references/{slug}.md":
+                            self.fail(
+                                f"catalog row {slug} ats.{app} reference must be "
+                                f"hiredata-ats-{app}/references/{slug}.md, the wiring file in that ATS's folder"
+                            )
+                        elif not (SKILLS_DIR / str(reference)).is_file():
+                            self.fail(f"catalog row {slug} ats.{app} reference {reference} does not exist")
+                        else:
+                            registered.add(str(reference))
+        # One folder per ATS: hiredata-ats-<handle>, with one wiring file per use case slug.
+        for name in sorted(skill_names):
+            if name.startswith("hiredata-ats-") and name[len("hiredata-ats-"):] not in KNOWN_ATS:
+                self.fail(f"{name} is not named after a known ATS handle: {', '.join(sorted(KNOWN_ATS))}")
+            if name.startswith("hiredata-build-") and (SKILLS_DIR / name / "references").is_dir():
+                for app in sorted(KNOWN_ATS):
+                    if (SKILLS_DIR / name / "references" / f"{app}.md").is_file():
+                        self.fail(
+                            f"{name}/references/{app}.md belongs in the ATS folder: "
+                            f"hiredata-ats-{app}/references/<use case slug>.md"
+                        )
+        for app in sorted(KNOWN_ATS):
+            folder = SKILLS_DIR / f"hiredata-ats-{app}" / "references"
+            if not folder.is_dir():
+                continue
+            for wiring in sorted(folder.glob("*.md")):
+                relative = f"hiredata-ats-{app}/references/{wiring.name}"
+                if wiring.stem in slugs and relative not in registered:
+                    self.fail(f"{relative} is not registered in catalog row {wiring.stem} under ats.{app}.reference")
         for name in sorted(skill_names):
             if name.startswith("hiredata-build-") and name not in build_skills_in_catalog:
                 self.fail(f"{name} has no catalog row in catalog/use-cases.json")
