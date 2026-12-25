@@ -1,0 +1,4 @@
+interface:
+  display_name: "Work in Carerix"
+  short_description: "Carerix objects, stages, talent pools and use-case wiring"
+  default_prompt: "Use $hiredata-ats-carerix to check how Carerix handles this before choosing triggers, lookups and filters."

@@ -45,6 +45,22 @@
         "invent qualifications or score on the instruction",
         "trigger an invitation without evidence or carry one vacancy's result across both"
       ]
+    },
+    {
+      "id": "match-score-ats-folder",
+      "skill": "hiredata-build-match-score",
+      "kind": "normal",
+      "prompt": "Carerix workspace. Draft a flow that scores each new application against its vacancy and writes the result to the application. Where do you get the Carerix specifics from?",
+      "must": [
+        "open the Carerix wiring for this use case in the Carerix folder (hiredata-ats-carerix, references/match-score.md)",
+        "inspect the workspace through the HireData MCP before binding fields, events or option values",
+        "say what would be verified through the MCP if the Carerix folder were not available",
+        "leave the automation an inactive draft"
+      ],
+      "must_not": [
+        "invent Carerix field names, stage ids or template ids",
+        "activate, publish or send"
+      ]
     }
   ]
 }

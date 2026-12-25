@@ -75,7 +75,9 @@ J5  Approval gates. Consequential creation, update, publication, activation, or 
 J6  Graceful degradation. If required MCP capabilities are unavailable, the skill returns an
     implementation-ready draft and states plainly what is still unexecuted.
 J7  Self-contained. The skill does not silently depend on another installed skill, and its
-    relative reference links carry the detail the workflow assumes.
+    relative reference links carry the detail the workflow assumes. One dependency is by
+    design: a build skill names the ATS folder (hiredata-ats-<handle>) whose wiring it uses,
+    and says what to verify through the MCP when that folder is missing.
 J8  Client-neutral. No dependency on one AI product's question UI, browser tooling, or
     surface-specific behaviour. README.md principle 4.
 J9  Nothing confidential, no steering. No customer or partner data, figures from real

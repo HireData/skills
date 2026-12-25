@@ -562,6 +562,8 @@ class Gate:
                 continue
             stem = skill[len("hiredata-"):] if skill.startswith("hiredata-") else skill
             verb = stem.split("-")[0]
+            if verb == "ats":
+                verb = ""  # an ATS folder is named after its system: hiredata-ats-<handle>
             if verb and verb not in VERB_PREFIXES:
                 self.add(
                     "skill-name",
