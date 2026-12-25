@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Create Date-Driven Automation Triggers"
+  short_description: "Create date-driven automation triggers"
+  default_prompt: "Use $hiredata-create-date-triggers to prepare the workflow I describe and verify the proposed setup."
