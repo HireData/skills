@@ -41,6 +41,7 @@ A use case is the same job in every ATS; what differs is the wiring: field names
 - `hiredata-create-whatsapp-templates`: design and safely create WhatsApp templates.
 - `hiredata-diagnose-automations`: explain why a workflow did not do what was expected, then propose a safe repair.
 - `hiredata-diagnose-email-performance`: explain why open, click, or delivery rates fell, and turn it into advice a customer can act on.
+- `hiredata-create-portal-links`: configure or diagnose candidate-specific portal links through an authorized provider integration, with evidence for identity mapping, response validation, delivery and sign-in.
 - `hiredata-map-staffing-lifecycle`: apply staffing and ATS domain knowledge (actors, objects, stages, timing) to interpret a request before acting.
 - `hiredata-create-linear-issues`: turn evidence, requests, prototypes, and technical notes into actionable HireData issue reports.
 - [`hiredata-create-support-messages`](plugins/hiredata/skills/hiredata-create-support-messages/SKILL.md): help customers, partners, and teammates turn rough notes into short support messages that put the ask first and link directly to evidence.
