@@ -1,6 +1,6 @@
 # Contributing
 
-By submitting a contribution, you agree that it is licensed under the repository's Apache-2.0 license. Do not contribute customer data, credentials, confidential HireData information, or third-party material you do not have permission to share.
+By submitting a contribution, you agree that it is licensed under the repository's Apache-2.0 license. If you are not on the HireData team, sign off every commit (`git commit -s`): the `Signed-off-by` line certifies, under the [Developer Certificate of Origin](https://developercertificate.org/), that you have the right to submit the work under that license. The license does not grant rights to anyone's name or logo. Do not contribute customer data, credentials, confidential HireData information, or third-party material you do not have permission to share.
 
 ## Choose the work
 
