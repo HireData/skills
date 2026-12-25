@@ -21,7 +21,7 @@ Field keys, option values and ids differ per customer. Read them from the worksp
 
 ## How Carerix behaves
 
-Each point says how it was established. "Verified" means checked in a HireData sandbox connected to Carerix in December 2026. "Reported" means seen in test builds but not confirmed. Check either one in the workspace before relying on it.
+Each point says how it was established. "Verified" means the HireData maintainers checked it in a HireData sandbox connected to Carerix in December 2026. "Reported" means seen in test builds but not confirmed. Check either one in the workspace before relying on it.
 
 - **A match is an application.** One candidate on one job. A candidate has many matches over time, so resolve the exact match before writing. Verified.
 - **The stage of a match is an option list.** The stage key holds an id from that list, and a separate display key holds the text. Rejection is several stages (by the client, by the recruiter, general), and withdrawal by the candidate is another. Read the list, map each requested outcome to its stage with the user, and filter on the ids you read. Verified.
