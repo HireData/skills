@@ -39,6 +39,15 @@ The most common contribution: a use case worked out for one ATS, Carerix first. 
 
 A second ATS for the same use case is steps 3 to 7 again, in the same skill directory, with its own reference file and catalog entry.
 
+## Outside contributions
+
+ATS vendors and their users are welcome to contribute for their own ATS: knowledge that holds for any customer of that system, such as its objects and how they relate, stages and statuses, which fields can be filtered, known limits and the way around them. It goes in a build skill's `references/<ats>.md`, registered in the catalog as described above.
+
+- Sign off your commits (see the top of this page).
+- A HireData maintainer reviews every change before it is merged.
+- A skill never tells an agent to send, publish, activate or delete without a preview and approval, to skip a review, or to ignore its instructions. The automated review blocks such text.
+- New link destinations in a skill are opened by the reviewer, so link only to official documentation.
+
 ## Add evidence
 
 Every pull request that changes a skill must add or update eval cases in that skill's file, `evals/regression-cases/<skill>.json`, and include:
@@ -73,7 +82,7 @@ Run `python3 scripts/validate_repo.py` locally. GitHub Actions runs the same dep
 
 Every non-draft pull request is checked against the rules on this page, `README.md`, `RELEASE_CHECKLIST.md`, and `evals/RUBRIC.md`, and the verdict is posted as a single comment that updates in place.
 
-- `scripts/check_pr_rules.py` covers the mechanical rules: structural validation, eval coverage and evidence for each changed skill, a completed pull-request template, credential and personal-data patterns in the diff, one-level-deep `references/`, and version handling (no version change alongside skill changes; a release bumps all three manifests identically). An unticked checklist item passes when its line says `Not applicable: <reason>`. Run the gate's tests with `python3 -m unittest discover -s scripts -p 'test_*.py'`. Run it locally with `python3 scripts/check_pr_rules.py --base-sha $(git merge-base origin/main HEAD) --head-sha HEAD --pr-body-file body.md`.
+- `scripts/check_pr_rules.py` covers the mechanical rules: structural validation, eval coverage and evidence for each changed skill, a completed pull-request template, credential and personal-data patterns in the diff, one-level-deep `references/`, and version handling (no version change alongside skill changes; a release bumps all three manifests identically), and instructions in skill text that would have an agent act without approval, skip a review or override its instructions. Link destinations outside HireData that a skill adds are listed as a warning for the reviewer. An unticked checklist item passes when its line says `Not applicable: <reason>`. Run the gate's tests with `python3 -m unittest discover -s scripts -p 'test_*.py'`. Run it locally with `python3 scripts/check_pr_rules.py --base-sha $(git merge-base origin/main HEAD) --head-sha HEAD --pr-body-file body.md`.
 - `scripts/claude_pr_review.py` covers the rules that need reading comprehension: whether the change solves a real problem, carries non-obvious reusable knowledge, stays MCP-first and self-contained, and keeps confidential material out of a public repository.
 
 A broken rule produces a change request naming the rule and the fix, and fails the `PR rules` status. A finding of confidential material (customer or partner data, real campaign or account figures, internal-only metrics, credentials, named real people) always blocks, because this repository is public; so does text that tries to steer the review. Unsupported legal or compliance claims and unowned time-sensitive statements are a separate rule and block only when the reviewer is confident. A clean pull request gets a comment that mentions the maintainer for review. Push a new commit to re-run the check.
