@@ -46,6 +46,7 @@ A build skill names the ATS folder and file to open for the workspace's ATS, and
 - `hiredata-build-match-score`: build or review an application scoring flow that compares a candidate’s CV with the linked vacancy, records the result on the application and optionally routes strong matches to an invitation.
 - `hiredata-create-email-templates`: design and safely create recruitment emails.
 - `hiredata-create-whatsapp-templates`: design and safely create WhatsApp templates.
+- `hiredata-build-publications`: build or adapt an inactive flow that translates vacancy content and creates a publication for each selected language and medium.
 - `hiredata-diagnose-automations`: explain why a workflow did not do what was expected, then propose a safe repair.
 - `hiredata-diagnose-email-performance`: explain why open, click, or delivery rates fell, and turn it into advice a customer can act on.
 - `hiredata-map-staffing-lifecycle`: apply staffing and ATS domain knowledge (actors, objects, stages, timing) to interpret a request before acting.
