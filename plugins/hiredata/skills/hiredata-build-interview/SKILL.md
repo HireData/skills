@@ -11,7 +11,7 @@ Check the current HireData library for a template matching this use case and the
 
 ## Build the invitation
 
-1. Use HireData MCP to inspect the workspace, ATS, existing sends, shortlist and booked stages, hiring-manager relationship, and booking provider. Preserve the baseline for edits. Determine which calendar supplies availability and which system already confirms to each participant. For Carerix, use [the ATS reference](references/carerix.md).
+1. Use HireData MCP to inspect the workspace, ATS, existing sends, shortlist and booked stages, hiring-manager relationship, and booking provider. Preserve the baseline for edits. Determine which calendar supplies availability and which system already confirms to each participant. Use the wiring for this use case in the ATS skill of the workspace's ATS (for Carerix: skill `hiredata-ats-carerix`, file `references/interview.md`). Where no such skill or file is available, verify the shortlist and booked stages, the appointment relation and the writable interview time through the MCP.
 2. Detect entry into the shortlist, including creation in that stage only if agreed. Repeated updates in the same stage must not send another invitation. Link the intended candidate and hiring manager to the exact application and interview round. Pass an application or invitation reference through verified provider metadata or a linked appointment.
 3. Hold ambiguous links and any message requiring pending approval. After approval, recheck application eligibility. Send the agreed candidate invitation using the active sender route and verified personal booking link. A click, suggested time or elapsed delay supplies no booking evidence.
 

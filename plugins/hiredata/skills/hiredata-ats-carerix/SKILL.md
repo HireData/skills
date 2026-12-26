@@ -18,6 +18,10 @@ Field keys, option values and ids differ per customer. Read them from the worksp
    - [Job alerts](references/job-alerts.md)
    - [Match score](references/match-score.md)
    - [Meeting reminders](references/meeting-reminders.md)
+   - [Pre-screening](references/pre-screening.md)
+   - [CV collection](references/cv-collection.md)
+   - [Interview scheduling](references/interview.md)
+   - [Fresh vacancies](references/publications.md)
 
 ## How Carerix behaves
 
