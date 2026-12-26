@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run CV collection"
+  short_description: "Collect a missing CV, remind once, store the file"
+  default_prompt: "Use $recruitment-run-cv-collection to ask the applicants without a CV for one and store what they send."

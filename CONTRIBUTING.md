@@ -14,7 +14,8 @@ Improving an existing skill is equally valuable when the change fixes a demonstr
 
 ## Build the skill
 
-- Use a lowercase, hyphenated, verb-led name that places the skill in a family (see README → Skill families): `hiredata-map-*`, `hiredata-ats-<handle>`, `hiredata-build-<slug>`, `hiredata-create-*`, `hiredata-diagnose-*`, `hiredata-test-*`, `hiredata-report-*`, `hiredata-plan-*`, `hiredata-convert-*`.
+- Decide the plugin first. Knowledge about the recruitment work itself, true in any system, goes in `plugins/recruitment/` and names no product. Knowledge about how one product does it goes in that app's plugin, `plugins/<app>/`. See "Add a recruitment skill" and "Add an app" below.
+- Use a lowercase, hyphenated, verb-led name that starts with the plugin's name and places the skill in a family (see README → Skill families): `recruitment-map-*`, `recruitment-run-<slug>`, `hiredata-ats-<handle>`, `hiredata-build-<slug>`, `hiredata-create-*`, `hiredata-diagnose-*`, `hiredata-test-*`, `hiredata-report-*`, `hiredata-plan-*`.
 - A build skill is named after its use case's slug in `catalog/use-cases.json` and must have a catalog row (`buildSkill` set to the skill name). Add the row in the same pull request. Fill in `intake`, `library` and the `ats` videos only with real URLs; leave them null otherwise.
 - A build skill is ATS-independent. Everything about one ATS lives in that ATS's folder, `hiredata-ats-<handle>`: how the system behaves in `SKILL.md`, and the wiring of each use case in `references/<slug>.md`, registered in the catalog row under `ats.<handle>.reference`. An ATS name appears only in the name of its own folder.
 - A build skill owns the whole use case for the customer: the intake questions, the construction of forms, templates, triggers and the automation draft, the verification, and the handover. It composes the `hiredata-create-*` primitives rather than repeating their rules.
@@ -24,6 +25,28 @@ Improving an existing skill is equally valuable when the change fixes a demonstr
 - Use HireData MCP data and schemas when available. Do not invent tool results or claim a mutation succeeded without rereading it.
 - Require a preview and approval before consequential creation, updates, publication, activation, or messaging unless the user already approved the exact action.
 - If required MCP capabilities are unavailable, return an implementation-ready draft and clearly state what remains unexecuted.
+
+## Add a recruitment skill
+
+A recruitment skill, `plugins/recruitment/skills/recruitment-run-<slug>/`, describes one piece of recruitment work so that an agent can do it well in any system: with any ATS, any channel, and with or without HireData.
+
+1. **Name it after the use case.** The `<slug>` is the one in `catalog/use-cases.json`. Set the row's `recruitmentSkill` to the skill's name.
+2. **Name no product.** No HireData, no ATS, no MCP. `scripts/validate_repo.py` rejects a product name in this plugin. Say "the system that holds the candidates and vacancies" and tell the agent to read fields, stages and options from it.
+3. **Use the same five parts.** What the job is; what to settle first; what to do for each record; what must never happen; how to check and what to report. "What must never happen" is a list of outcomes someone could check afterwards, such as "two opening messages to one person for one vacancy".
+4. **Keep approval in.** Anything sent, published or made public needs a preview and approval of the exact audience and text.
+5. **Regression cases and evidence**, as for any skill: a normal case, an ambiguous case and a safety case in `evals/regression-cases/<skill>.json`, written without product names, then the comparison-gate evidence.
+
+When the use case also has a build skill, the two do different jobs: the recruitment skill says what good work is, the build skill says how to set it up in HireData. Neither depends on the other being installed.
+
+## Add an app
+
+An app plugin, `plugins/<app>/`, holds what is specific to one product: an ATS, a channel such as WhatsApp or email, or HireData itself. Add one only when there is knowledge about that product that an agent keeps getting wrong and that is true for every customer of it.
+
+1. Create `plugins/<app>/` with `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json` and `skills/`. Copy the manifests of `plugins/recruitment/` and change name, description and keywords. Use the current release version.
+2. List the plugin in `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`.
+3. Name every skill `<app>-<verb>-...`.
+4. If the app has an official MCP server, add it to `PLUGIN_MCP` in `scripts/validate_repo.py` and to both manifests. Otherwise the plugin configures none.
+5. What is specific to an ATS *as reached through HireData* stays in the HireData plugin, in `hiredata-ats-<handle>` (next section). An app plugin for that ATS is for knowledge that holds without HireData.
 
 ## Add or improve an ATS
 
@@ -38,6 +61,7 @@ Everything about one ATS is in one folder: `plugins/hiredata/skills/hiredata-ats
 
 ## Add a use case
 
+0. **Recruitment skill.** Write or open `recruitment-run-<slug>` first (see "Add a recruitment skill"). It settles what the job is before anything is built.
 1. **Catalog row.** Open `catalog/use-cases.json`. If the use case has no row yet, add one with its slug (the website path `/examples/<slug>` when the page exists), name, group, `templateIds` from the scan's recommended templates, and the `scanFindings` that point at it. Leave `intake` and `library` null unless you have the URL.
 2. **Build skill.** Create or open `plugins/hiredata/skills/hiredata-build-<slug>/`. `SKILL.md` holds the ATS-independent workflow: intake questions, what gets built (trigger, form, templates, automation draft), verification, handover. Keep it under about 800 words; everything detailed goes in one-level-deep `references/`. Frontmatter contains only `name` and `description`.
 3. **Route to the ATS folders.** `SKILL.md` tells the agent to open the wiring for this use case in the ATS skill of the workspace's ATS (`hiredata-ats-<handle>`, file `references/<slug>.md`), and what to verify through the MCP when no such folder or file is available. Do not put ATS wiring in the build skill.

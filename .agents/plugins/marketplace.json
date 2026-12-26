@@ -5,6 +5,18 @@
   },
   "plugins": [
     {
+      "name": "recruitment",
+      "source": {
+        "source": "local",
+        "path": "./plugins/recruitment"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Business & Operations"
+    },
+    {
       "name": "hiredata",
       "source": {
         "source": "local",

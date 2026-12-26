@@ -33,6 +33,7 @@ class FakeGate(Gate):
         self.head = "head"
         self.body = body
         self.findings = []
+        self.skill_roots = {}
         self.files = {"base": files_before, "head": files_after}
         self.changed = sorted(
             path for path in set(files_before) | set(files_after)
@@ -141,6 +142,64 @@ class BehaviourChangeTest(unittest.TestCase):
     def test_an_added_file_counts_as_a_change(self) -> None:
         gate = FakeGate({SKILL_MD: QUOTED}, {SKILL_MD: QUOTED, REFERENCE: "\n"})
         self.assertEqual(gate.behaviour_changed_skills(), [SKILL])
+
+
+class PluginsTest(unittest.TestCase):
+    GENERIC = "plugins/recruitment/skills/recruitment-run-ad-inflow/SKILL.md"
+
+    def test_a_skill_in_another_plugin_is_a_changed_skill(self) -> None:
+        gate = FakeGate({self.GENERIC: QUOTED}, {self.GENERIC: REWORDED})
+        self.assertEqual(gate.changed_skills(), ["recruitment-run-ad-inflow"])
+        self.assertEqual(gate.behaviour_changed_skills(), ["recruitment-run-ad-inflow"])
+
+    def test_files_outside_a_skills_folder_are_not_skills(self) -> None:
+        gate = FakeGate({}, {"plugins/recruitment/.claude-plugin/plugin.json": "{}", "catalog/use-cases.json": "{}"})
+        self.assertEqual(gate.changed_skills(), [])
+
+    def test_every_plugin_has_three_version_locations(self) -> None:
+        with mock.patch.object(check_pr_rules, "plugin_names", return_value=["hiredata", "recruitment"]):
+            paths = check_pr_rules.manifest_paths()
+        self.assertEqual(len(paths), 6)
+        self.assertIn(".claude-plugin/marketplace.json#recruitment", paths)
+
+    def test_a_new_plugin_at_the_release_version_is_not_a_bump(self) -> None:
+        manifest = '{"version": "0.14.0"}'
+        market_before = '{"plugins": [{"name": "hiredata", "version": "0.14.0"}]}'
+        market_after = '{"plugins": [{"name": "hiredata", "version": "0.14.0"}, {"name": "recruitment", "version": "0.14.0"}]}'
+        before = {
+            "plugins/hiredata/.codex-plugin/plugin.json": manifest,
+            "plugins/hiredata/.claude-plugin/plugin.json": manifest,
+            ".claude-plugin/marketplace.json": market_before,
+        }
+        after = dict(before)
+        after.update({
+            "plugins/recruitment/.codex-plugin/plugin.json": manifest,
+            "plugins/recruitment/.claude-plugin/plugin.json": manifest,
+            ".claude-plugin/marketplace.json": market_after,
+            self.GENERIC: QUOTED,
+        })
+        gate = FakeGate(before, after)
+        gate.json_at = lambda ref, path: __import__("json").loads(gate.files[ref].get(path, "{}"))
+        with mock.patch.object(check_pr_rules, "plugin_names", return_value=["hiredata", "recruitment"]):
+            gate.check_version_bump()
+        self.assertEqual(gate.rules(), [])
+
+    def test_a_bump_in_one_plugin_only_is_reported(self) -> None:
+        market = '{"plugins": [{"name": "hiredata", "version": "0.14.0"}, {"name": "recruitment", "version": "0.14.0"}]}'
+        before = {
+            "plugins/hiredata/.codex-plugin/plugin.json": '{"version": "0.14.0"}',
+            "plugins/hiredata/.claude-plugin/plugin.json": '{"version": "0.14.0"}',
+            "plugins/recruitment/.codex-plugin/plugin.json": '{"version": "0.14.0"}',
+            "plugins/recruitment/.claude-plugin/plugin.json": '{"version": "0.14.0"}',
+            ".claude-plugin/marketplace.json": market,
+        }
+        after = dict(before)
+        after["plugins/hiredata/.codex-plugin/plugin.json"] = '{"version": "0.15.0"}'
+        gate = FakeGate(before, after)
+        gate.json_at = lambda ref, path: __import__("json").loads(gate.files[ref].get(path, "{}"))
+        with mock.patch.object(check_pr_rules, "plugin_names", return_value=["hiredata", "recruitment"]):
+            gate.check_version_bump()
+        self.assertEqual(gate.rules(), ["version-bump"])
 
 
 class UnsafeInstructionTest(unittest.TestCase):

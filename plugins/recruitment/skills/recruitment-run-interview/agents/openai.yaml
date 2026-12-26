@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run interview scheduling"
+  short_description: "Invite, confirm and record an interview"
+  default_prompt: "Use $recruitment-run-interview to invite the shortlisted candidates to book an interview and confirm what gets booked."

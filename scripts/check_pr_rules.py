@@ -23,16 +23,43 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS_PREFIX = "plugins/hiredata/skills/"
+SKILLS_PREFIX = "plugins/hiredata/skills/"  # the HireData app plugin; other plugins sit beside it
+SKILL_PATH = re.compile(r"^plugins/([a-z0-9][a-z0-9-]*)/skills/([^/]+)/")
 REGRESSION_DIR = "evals/regression-cases/"
 LEGACY_REGRESSION_PATH = "evals/regression-cases.json"
 SUBMISSION_PATH = "evals/submission-cases.json"
 
-MANIFEST_PATHS = [
-    "plugins/hiredata/.codex-plugin/plugin.json",
-    "plugins/hiredata/.claude-plugin/plugin.json",
-    ".claude-plugin/marketplace.json",
-]
+MARKETPLACE_PATH = ".claude-plugin/marketplace.json"
+
+
+def plugin_names() -> list[str]:
+    """Plugins in the working tree: one folder under plugins/."""
+    root = ROOT / "plugins"
+    if not root.is_dir():
+        return []
+    return sorted(path.name for path in root.iterdir() if path.is_dir() and not path.name.startswith("."))
+
+
+def manifest_paths() -> list[str]:
+    """Every place a release version is written: two manifests per plugin and its marketplace entry."""
+    paths: list[str] = []
+    for name in plugin_names():
+        paths.append(f"plugins/{name}/.codex-plugin/plugin.json")
+        paths.append(f"plugins/{name}/.claude-plugin/plugin.json")
+        paths.append(f"{MARKETPLACE_PATH}#{name}")
+    return paths
+
+
+def in_skill(path: str) -> bool:
+    return SKILL_PATH.match(path) is not None
+
+
+def skill_root(skill: str) -> str:
+    """Path prefix of a skill, whichever plugin holds it. Falls back to the HireData plugin."""
+    for name in plugin_names():
+        if (ROOT / "plugins" / name / "skills" / skill).is_dir():
+            return f"plugins/{name}/skills/{skill}/"
+    return f"{SKILLS_PREFIX}{skill}/"
 
 # Flip any rule to "warning" to stop it from blocking a pull request.
 SEVERITY = {
@@ -201,6 +228,7 @@ class Gate:
         self.head = head
         self.body = body or ""
         self.findings: list[dict[str, str]] = []
+        self.skill_roots: dict[str, str] = {}
         self.merge_base = run("git", "merge-base", base, head).strip() or base
         self.changed = self._changed_files()
         self.added_lines = self._added_lines()
@@ -263,8 +291,10 @@ class Gate:
     def changed_skills(self) -> list[str]:
         names: list[str] = []
         for path in self.changed:
-            if path.startswith(SKILLS_PREFIX):
-                name = path[len(SKILLS_PREFIX):].split("/", 1)[0]
+            match = SKILL_PATH.match(path)
+            if match:
+                name = match.group(2)
+                self.skill_roots.setdefault(name, f"plugins/{match.group(1)}/skills/{name}/")
                 if name and name not in names:
                     names.append(name)
         return sorted(names)
@@ -278,7 +308,7 @@ class Gate:
         """
         changed: list[str] = []
         for skill in self.changed_skills():
-            prefix = f"{SKILLS_PREFIX}{skill}/"
+            prefix = self.skill_roots.get(skill) or skill_root(skill)
             for path in self.changed:
                 if not path.startswith(prefix):
                     continue
@@ -323,7 +353,7 @@ class Gate:
         behaviour_changed = self.behaviour_changed_skills()
 
         for skill in skills:
-            skill_dir = ROOT / SKILLS_PREFIX / skill
+            skill_dir = ROOT / skill_root(skill)
             if not skill_dir.is_dir():
                 continue  # deleted skill; validate_repo.py covers the consequences
             eval_path = f"{REGRESSION_DIR}{skill}.json"
@@ -441,7 +471,7 @@ class Gate:
         """Skill text must not tell an agent to act for real without a person approving it."""
         reported: set[tuple[str, str]] = set()
         for path, line in self.added_lines:
-            if not path.startswith(SKILLS_PREFIX) or not path.endswith(TEXT_SUFFIXES):
+            if not in_skill(path) or not path.endswith(TEXT_SUFFIXES):
                 continue
             if FORBIDDING_PATTERN.search(line):
                 continue
@@ -462,7 +492,7 @@ class Gate:
         """New link destinations in skill text are listed for the human reviewer."""
         hosts: dict[str, str] = {}
         for path, line in self.added_lines:
-            if not path.startswith(SKILLS_PREFIX) or not path.endswith(TEXT_SUFFIXES):
+            if not in_skill(path) or not path.endswith(TEXT_SUFFIXES):
                 continue
             for host in URL_PATTERN.findall(line):
                 host = host.lower().rstrip(".")
@@ -479,7 +509,7 @@ class Gate:
 
     def check_references_depth(self) -> None:
         for path in self.changed:
-            if not path.startswith(SKILLS_PREFIX) or "/references/" not in path:
+            if not in_skill(path) or "/references/" not in path:
                 continue
             tail = path.split("/references/", 1)[1]
             if "/" in tail:
@@ -495,33 +525,40 @@ class Gate:
     def check_version_bump(self) -> None:
         """The version moves in a release pull request, never alongside skill changes."""
         versions: dict[str, tuple[str, str]] = {}
-        for path in MANIFEST_PATHS:
-            base_doc = self.json_at(self.base, path)
-            head_doc = self.json_at(self.head, path)
-            if path.endswith("marketplace.json"):
-                def pick(doc: dict) -> str:
+        paths = manifest_paths()
+        for path in paths:
+            if "#" in path:
+                file, plugin = path.split("#", 1)
+
+                def pick(doc: dict, plugin: str = plugin) -> str:
                     entry = next(
                         (item for item in doc.get("plugins", [])
-                         if isinstance(item, dict) and item.get("name") == "hiredata"),
+                         if isinstance(item, dict) and item.get("name") == plugin),
                         {},
                     )
                     return str(entry.get("version", ""))
             else:
+                file = path
+
                 def pick(doc: dict) -> str:
                     return str(doc.get("version", ""))
-            versions[path] = (pick(base_doc), pick(head_doc))
+            versions[path] = (pick(self.json_at(self.base, file)), pick(self.json_at(self.head, file)))
+
+        # A plugin that is new in this pull request has no version on the base side. It joins
+        # at the current release version, which validate_repo.py enforces, and is not a bump.
+        versions = {path: pair for path, pair in versions.items() if pair[0]}
 
         bumped = [path for path, (old, new) in versions.items() if old != new]
         if not bumped:
             return
 
-        unbumped = [path for path in MANIFEST_PATHS if path not in bumped]
+        unbumped = [path for path in versions if path not in bumped]
         if unbumped:
             self.add(
                 "version-bump",
                 "Version bumped inconsistently across manifests",
                 "Not every manifest carries the new version: " + ", ".join(f"`{p}`" for p in unbumped),
-                "Set the same semantic version in all three manifest locations with "
+                "Set the same semantic version in every manifest location with "
                 "`python3 scripts/bump_version.py <version>`.",
             )
         for path, (old, new) in versions.items():
@@ -557,10 +594,12 @@ class Gate:
 
     def check_skill_shape(self) -> None:
         for skill in self.changed_skills():
-            skill_md = ROOT / SKILLS_PREFIX / skill / "SKILL.md"
+            root = skill_root(skill)
+            skill_md = ROOT / root / "SKILL.md"
             if not skill_md.is_file():
                 continue
-            stem = skill[len("hiredata-"):] if skill.startswith("hiredata-") else skill
+            plugin = root.split("/")[1]
+            stem = skill[len(plugin) + 1:] if skill.startswith(f"{plugin}-") else skill
             verb = stem.split("-")[0]
             if verb == "ats":
                 verb = ""  # an ATS folder is named after its system: hiredata-ats-<handle>
@@ -571,7 +610,7 @@ class Gate:
                     f"The name reads as `{verb}...` rather than an action.",
                     "CONTRIBUTING.md prefers lowercase, hyphenated, verb-led names such as "
                     "`hiredata-create-forms` or `hiredata-diagnose-automations`.",
-                    f"{SKILLS_PREFIX}{skill}/SKILL.md",
+                    f"{root}SKILL.md",
                 )
 
             text = skill_md.read_text(encoding="utf-8")
@@ -583,7 +622,7 @@ class Gate:
                     f"{body_lines} lines, above the {MAX_SKILL_MD_LINES}-line guideline.",
                     "Keep the main workflow concise and move detailed rules and examples into "
                     "one-level-deep `references/` files.",
-                    f"{SKILLS_PREFIX}{skill}/SKILL.md",
+                    f"{root}SKILL.md",
                 )
 
             description = ""
@@ -604,7 +643,7 @@ class Gate:
                     "invoke it.",
                     "CONTRIBUTING.md: make the description say what the skill does *and* when it should "
                     "trigger, e.g. \"... Use when a user needs to ...\".",
-                    f"{SKILLS_PREFIX}{skill}/SKILL.md",
+                    f"{root}SKILL.md",
                 )
 
     def run_all(self) -> None:
@@ -625,9 +664,10 @@ def build_context(gate: Gate, meta: dict) -> dict:
     truncated = len(diff) > MAX_DIFF_CHARS
     sources: dict[str, str] = {}
     for skill in gate.changed_skills():
-        skill_md = ROOT / SKILLS_PREFIX / skill / "SKILL.md"
+        root = skill_root(skill)
+        skill_md = ROOT / root / "SKILL.md"
         if skill_md.is_file():
-            sources[f"{SKILLS_PREFIX}{skill}/SKILL.md"] = skill_md.read_text(
+            sources[f"{root}SKILL.md"] = skill_md.read_text(
                 encoding="utf-8")[:MAX_FILE_CHARS]
     for doc in ("CONTRIBUTING.md", "evals/RUBRIC.md", "README.md"):
         path = ROOT / doc

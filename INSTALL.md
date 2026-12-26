@@ -1,6 +1,8 @@
-# Install the HireData plugin and MCP
+# Install the plugins and the HireData MCP
 
-The repository packages reusable skills and points compatible plugin hosts at HireData's existing remote MCP server. It does not contain or deploy the MCP server itself.
+The repository holds two plugins. **Recruitment** is product-neutral and needs no account or connection. **HireData** adds the skills for building and running automations in HireData and points compatible plugin hosts at HireData's existing remote MCP server. The repository does not contain or deploy the MCP server itself.
+
+Install Recruitment alone, or both. The requirements and the OAuth steps below apply to the HireData plugin only.
 
 ## Requirements
 
@@ -22,11 +24,11 @@ To use [HireData Support Messages](plugins/hiredata/skills/hiredata-create-suppo
 
 ## Install the local plugin for development
 
-This repository includes repo marketplaces for both host families: `.agents/plugins/marketplace.json` (ChatGPT and Codex) and `.claude-plugin/marketplace.json` (Claude), with the plugin at `plugins/hiredata`.
+This repository includes repo marketplaces for both host families: `.agents/plugins/marketplace.json` (ChatGPT and Codex) and `.claude-plugin/marketplace.json` (Claude), with the plugins at `plugins/recruitment` and `plugins/hiredata`.
 
 1. Clone `https://github.com/HireData/skills.git` and open it as a trusted project in the ChatGPT desktop app or Codex.
 2. Restart the app so it discovers the repo marketplace.
-3. Open Plugins and install **HireData** from **HireData Skills**.
+3. Open Plugins and install **Recruitment**, **HireData** or both from **HireData Skills**.
 4. Complete the HireData OAuth flow, select the permitted workspace or workspaces, review the requested permissions, and authorize.
 5. Start a new conversation before testing changed skills.
 
@@ -34,6 +36,7 @@ For a marketplace stored outside the currently open project, add its repository 
 
 ```text
 codex plugin marketplace add /absolute/path/to/skills
+codex plugin add recruitment@hiredata-skills
 codex plugin add hiredata@hiredata-skills
 ```
 
@@ -41,6 +44,7 @@ For local development against Claude Code, the equivalent is:
 
 ```text
 /plugin marketplace add /absolute/path/to/skills
+/plugin install recruitment@hiredata-skills
 /plugin install hiredata@hiredata-skills
 ```
 
@@ -58,10 +62,11 @@ The plugin installs from this repository directly; installing it also configures
 
 ```text
 /plugin marketplace add HireData/skills
+/plugin install recruitment@hiredata-skills
 /plugin install hiredata@hiredata-skills
 ```
 
-Complete the HireData OAuth flow on first tool use, then start a new conversation before testing. Skills are namespaced as `/hiredata:hiredata-plan-activation` and so on. Update later with `/plugin marketplace update hiredata-skills`; remove with `/plugin uninstall hiredata@hiredata-skills`.
+The first line of the two installs the product-neutral skills and asks for nothing. For the HireData plugin, complete the HireData OAuth flow on first tool use, then start a new conversation before testing. Skills are namespaced as `/recruitment:recruitment-run-ad-inflow`, `/hiredata:hiredata-plan-activation` and so on. Update later with `/plugin marketplace update hiredata-skills`; remove with `/plugin uninstall hiredata@hiredata-skills`.
 
 ### Claude Team and Enterprise (web, desktop, Cowork)
 
@@ -69,8 +74,8 @@ An organization Owner distributes the plugin through the org catalog:
 
 1. Open **Organization settings → Plugins** (requires Cowork and Skills to be enabled for the organization).
 2. Add a GitHub-synced marketplace and enter `HireData/skills`. The initial sync runs automatically.
-3. Set the HireData plugin's installation preference (for example, **Available for install**).
-4. Members install **HireData** from the Browse plugins modal; it then works in web chat and the Claude desktop app.
+3. Set each plugin's installation preference (for example, **Available for install**).
+4. Members install **Recruitment**, **HireData** or both from the Browse plugins modal; it then works in web chat and the Claude desktop app.
 
 ### Claude individual plans
 
