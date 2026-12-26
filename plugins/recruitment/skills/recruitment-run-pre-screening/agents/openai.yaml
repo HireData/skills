@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run a pre-screening"
+  short_description: "Screen applicants on the knock-out questions"
+  default_prompt: "Use $recruitment-run-pre-screening to ask these applicants the knock-out questions and tell me who qualifies."

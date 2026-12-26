@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run vacancy publications"
+  short_description: "Publish or renew vacancies per language and medium"
+  default_prompt: "Use $recruitment-run-publications to renew the publications that expire this week for vacancies that are still open."

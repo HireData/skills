@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run ad inflow"
+  short_description: "Follow up ad leads once, screen them and hand over"
+  default_prompt: "Use $recruitment-run-ad-inflow to follow up these ad leads, screen them and tell me who qualifies."

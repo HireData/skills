@@ -1,8 +1,8 @@
 # Actors, ownership, and the ATS object model
 
-Names below follow **Carerix** conventions. Other ATSs (Bullhorn, Greenhouse, Ashby, Workable, Teamtailor, etc.) use different words for the same ideas. Treat these as the pattern and confirm the workspace's actual vocabulary, fields, and stage values through the HireData MCP. Do not freeze these names into output.
+Names below follow one common convention. Each ATS uses its own words for the same ideas. Treat these as the pattern and confirm the actual vocabulary, fields, and stage values in the system that holds the records. Do not freeze these names into output.
 
-**The live HireData MCP `capabilities` response is the source of truth** for objects, fields, stages, and their values. The tables here are a reasoning aid, not a schema. If a value you encounter is not in these tables, treat it as **undiagnosed** — inspect it via the MCP — rather than forcing it into the closest row. Never present a name from this file as a confirmed workspace fact.
+**The live system is the source of truth** for objects, fields, stages, and their values. The tables here are a reasoning aid, not a schema. If a value you encounter is not in these tables, treat it as **undiagnosed** — inspect it in the system — rather than forcing it into the closest row. Never present a name from this file as a confirmed workspace fact.
 
 ## The four actors
 
@@ -11,16 +11,16 @@ Names below follow **Carerix** conventions. Other ATSs (Bullhorn, Greenhouse, As
 | **Candidate** | A person looking for a job, or being placed into one by the recruiter. | Has a profile. Owned by a candidate owner. |
 | **Company** | The organization the candidate would work for (e.g. "Amazon"). | Has a profile. Owned by a company owner. |
 | **Contact** | A person who already works at the company and who hires the candidate — the **hiring manager**. At a small company this may be the CEO; at a large one, a whole team. | Has a profile. Owned by a contact owner. |
-| **Recruiter / User** | The person operating HireData. Uses it to automate tasks and make more placements. | In most systems the recruiter is called the **user**. |
+| **Recruiter / User** | The person doing the recruitment work, and the one an agent works for. | In most systems the recruiter is called the **user**. |
 
 All four have their own profile and are connected to each other. Candidate, contact, and company each carry an **owner** (which user owns the relationship). Ownership matters for routing, follow-up, and who is accountable for the next step.
 
 ## The objects that connect them
 
 - **Application** — a candidate applying for a job. It can start from either side: the candidate reaches out (calls the recruiter, applies via a website, is referred) or the recruiter reaches out (LinkedIn, cold call, purchased lists). Either direction creates the link.
-- **Match (Carerix)** — a specific **candidate + specific job** that the recruiter is trying to turn into a placement. This is the core working object of the ATS. ("Application" and "match" are the same idea under different system names.)
+- **Match** — a specific **candidate + specific job** that the recruiter is trying to turn into a placement. This is the core working object of the ATS. ("Application" and "match" are the same idea under different system names.)
 - **Job** — a role a company needs to fill. The recruiter pairs a job with a candidate to create the match.
-- **Publication (Carerix)** — a job that has been made public (e.g. posted on the agency's website).
+- **Publication** — a job that has been made public (e.g. posted on the agency's website).
 - **Talent pool** — a reusable list the agency keeps to track candidates (e.g. "IT specialists in AI"), so they can return to it when a relevant job appears.
 - **Placement** — the hire. A candidate goes through the match stages and, if the company wants to hire them, the recruiter makes the placement.
 
@@ -50,7 +50,7 @@ Candidate owner, contact owner, and company owner may be **different users** (a 
 
 ## Placement / contract type
 
-The type of placement changes everything downstream. Confirm how the workspace models this via the MCP; do not assume. Two broad patterns:
+The type of placement changes everything downstream. Confirm how the system models this; do not assume. Two broad patterns:
 
 - **Temp / interim / contract** — an assignment with a **start and end date**, often timesheets and extensions. When it ends the person is not finished: they typically return to a **talent pool for redeployment**, and re-placement is a core, repeating revenue motion. Follow-up continues through and after the assignment.
 - **Permanent / CDI (direct hire)** — a one-time hire, usually with a **guarantee / fall-off period** (a window in which a leaver may be replaced or refunded). Aftercare in that window protects the placement and the fee.

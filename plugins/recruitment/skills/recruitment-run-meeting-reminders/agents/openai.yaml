@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run meeting reminders"
+  short_description: "Remind candidates of booked meetings, never stale ones"
+  default_prompt: "Use $recruitment-run-meeting-reminders to remind the candidates with a meeting tomorrow, with the time and how to join."

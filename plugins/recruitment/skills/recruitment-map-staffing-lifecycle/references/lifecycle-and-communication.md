@@ -1,10 +1,10 @@
 # Match lifecycle, market context, communication, and essential data
 
-Portable defaults. Confirm actual stages, fields, and values against the workspace via the HireData MCP before acting. The live `capabilities` response is the source of truth; a stage or field not listed here is **undiagnosed** (inspect it) rather than something to force into the nearest row below.
+Portable defaults. Confirm actual stages, fields, and values in the system that holds the records before acting. The live system is the source of truth; a stage or field not listed here is **undiagnosed** (inspect it) rather than something to force into the nearest row below.
 
 ## Match stages and advancing events
 
-Match stages are **configurable per workspace**; a common Carerix-style shape runs:
+Match stages are **configurable per workspace**; a common shape runs:
 
 `application → selection → proposal → interview → success / unsuccess → placement`
 
