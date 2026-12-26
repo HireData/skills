@@ -42,6 +42,7 @@ A build skill names the ATS folder and file to open for the workspace's ATS, and
 - `hiredata-build-ad-inflow`: link ad leads to vacancies, preserve attribution and record WhatsApp screening results.
 - `hiredata-build-job-alerts`: build vacancy- or match-triggered alerts and record interest on the originating match.
 - `hiredata-create-triggers`: design and safely create automation triggers.
+- `hiredata-build-prescreening`: build or adapt an application prescreening flow from questionnaire and invitation through eligibility, recruiter review and application writeback.
 - `hiredata-create-forms`: design and safely create recruitment forms.
 - `hiredata-build-match-score`: build or review an application scoring flow that compares a candidate’s CV with the linked vacancy, records the result on the application and optionally routes strong matches to an invitation.
 - `hiredata-create-email-templates`: design and safely create recruitment emails.
