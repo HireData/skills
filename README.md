@@ -52,6 +52,7 @@ A build skill names the ATS folder and file to open for the workspace's ATS, and
 - `hiredata-diagnose-automations`: explain why a workflow did not do what was expected, then propose a safe repair.
 - `hiredata-diagnose-email-performance`: explain why open, click, or delivery rates fell, and turn it into advice a customer can act on.
 - `hiredata-map-staffing-lifecycle`: apply staffing and ATS domain knowledge (actors, objects, stages, timing) to interpret a request before acting.
+- `hiredata-build-interview`: build or adapt a two-event workflow that invites a shortlisted candidate to book with the hiring manager, confirms the verified booking and updates the originating application.
 - `hiredata-create-linear-issues`: turn evidence, requests, prototypes, and technical notes into actionable HireData issue reports.
 - [`hiredata-create-support-messages`](plugins/hiredata/skills/hiredata-create-support-messages/SKILL.md): help customers, partners, and teammates turn rough notes into short support messages that put the ask first and link directly to evidence.
 - `hiredata-report-automation-roi`: report what live automations actually delivered, over the period they have genuinely been running.
