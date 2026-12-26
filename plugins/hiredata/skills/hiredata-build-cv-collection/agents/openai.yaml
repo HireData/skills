@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Build CV Collection"
+  short_description: "Build CV collection"
+  default_prompt: "Use $hiredata-build-cv-collection to prepare the workflow I describe and verify the proposed setup."
