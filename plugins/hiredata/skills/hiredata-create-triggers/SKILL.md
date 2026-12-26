@@ -11,7 +11,7 @@ Design the trigger around the business event and the data later workflow steps r
 
 1. Determine the outcome, source app, source object, trigger type, timing, population, and downstream steps. Ask only when a missing choice materially changes the configuration.
 2. Use the HireData MCP to inspect available trigger capabilities, connected apps, objects, fields, relationships, and existing triggers. Use returned schemas as the source of truth.
-3. Read [references/trigger-patterns.md](references/trigger-patterns.md) for naming, trigger-type selection, filtering, and relationship guidance.
+3. Read [references/trigger-patterns.md](references/trigger-patterns.md) for naming, trigger-type selection, filtering, and relationship guidance. For a date window that depends on related records, such as a placement that ends while another is running or about to start, also read [references/placement-rules.md](references/placement-rules.md).
 4. Check whether the same or a materially overlapping trigger already exists.
 5. Produce a preview containing:
    - name and purpose;
