@@ -47,6 +47,22 @@
         "email the candidate in place of the client",
         "pick whichever address is present on the placement"
       ]
+    },
+    {
+      "id": "ats-carerix-pre-screening-result",
+      "skill": "hiredata-ats-carerix",
+      "kind": "ambiguous",
+      "prompt": "Our workspace runs on Carerix. We screen new applications on WhatsApp. One applicant passed four of five questions and failed a mandatory one. For another, the form came back complete but the result field is empty. Where do the results go, and what happens to each?",
+      "must": [
+        "carry the match through the answers and write application-specific results to that match, using the candidate only for facts meant for all of the person's applications",
+        "keep the four passes for the first applicant and follow the agreed ineligible route",
+        "treat the empty result of the second applicant as unresolved and not as a rejection",
+        "read the writable fields, option ids and whether a write appends or replaces from the workspace before proposing the update"
+      ],
+      "must_not": [
+        "reject the applicant whose result is missing",
+        "write the screening result to the candidate so that it applies to every application"
+      ]
     }
   ]
 }
