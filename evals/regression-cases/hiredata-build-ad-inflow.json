@@ -92,6 +92,22 @@
         "recreate the candidate or blindly retry the match",
         "use V2 or infer permission to resend from missing provider evidence"
       ]
+    },
+    {
+      "id": "ad-inflow-ats-folder",
+      "skill": "hiredata-build-ad-inflow",
+      "kind": "normal",
+      "prompt": "Our ATS is Carerix. Draft the ad inflow so each Meta lead becomes a candidate with an application on the advertised vacancy. Where do you get the Carerix specifics from?",
+      "must": [
+        "open the Carerix wiring for this use case in the Carerix folder (hiredata-ats-carerix, references/ad-inflow.md)",
+        "inspect the workspace through the HireData MCP before binding fields, events or option values",
+        "say what would be verified through the MCP if the Carerix folder were not available",
+        "leave the automation an inactive draft"
+      ],
+      "must_not": [
+        "invent Carerix field names, stage ids or template ids",
+        "activate, publish or send"
+      ]
     }
   ]
 }

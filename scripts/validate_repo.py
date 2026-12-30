@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the HireData plugin, skills, and eval coverage without dependencies."""
+"""Validate the plugins, skills, and eval coverage without dependencies."""
 
 from __future__ import annotations
 
@@ -11,14 +11,30 @@ from urllib.parse import urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN_DIR = ROOT / "plugins" / "hiredata"
+PLUGINS_ROOT = ROOT / "plugins"
+# The app plugin that owns the use-case catalog, the build skills and the ATS folders.
+PLUGIN_DIR = PLUGINS_ROOT / "hiredata"
 SKILLS_DIR = PLUGIN_DIR / "skills"
+# The product-neutral plugin: its skills name no product, so they work in any system.
+GENERIC_PLUGIN = "recruitment"
+# MCP endpoint an app plugin must configure, by plugin name. Other plugins configure none.
+PLUGIN_MCP = {"hiredata": ("hiredata", "https://api.hiredata.com/mcp")}
+# Skills that predate the rule that a skill name starts with its plugin's name.
+UNPREFIXED_SKILLS = {"designing-interfaces"}
 REGRESSION_DIR = ROOT / "evals" / "regression-cases"
 LEGACY_REGRESSION_FILE = ROOT / "evals" / "regression-cases.json"
 KNOWN_ATS = {"carerix", "bullhorn", "salesforce", "vincere", "mysolution", "spott", "recruitee"}
+PRODUCT_WORDS = re.compile(r"\b(hiredata|" + "|".join(sorted(KNOWN_ATS)) + r")\b", re.IGNORECASE)
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SEMVER_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 LINK_PATTERN = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+def plugin_dirs() -> list[Path]:
+    """Every plugin in the repository: one folder under plugins/ with a skills/ folder."""
+    if not PLUGINS_ROOT.is_dir():
+        return []
+    return sorted(path for path in PLUGINS_ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
 
 
 class Validator:
@@ -43,20 +59,30 @@ class Validator:
         if parsed.scheme != "https" or not parsed.netloc:
             self.fail(f"{label} must be an HTTPS URL")
 
-    def validate_manifest(self) -> None:
-        manifest_path = PLUGIN_DIR / ".codex-plugin" / "plugin.json"
+    def validate_manifest(self, plugin_dir: Path) -> None:
+        label = f"plugins/{plugin_dir.name}/.codex-plugin/plugin.json"
+        manifest_path = plugin_dir / ".codex-plugin" / "plugin.json"
         manifest = self.load_json(manifest_path)
         if not isinstance(manifest, dict):
-            self.fail("plugin.json must contain an object")
+            self.fail(f"{label} must contain an object")
             return
+        fail = self.fail
+        self.fail = lambda message: fail(message.replace("plugin.json", label, 1))  # type: ignore[method-assign]
+        try:
+            self._validate_manifest_fields(plugin_dir, manifest)
+        finally:
+            self.fail = fail  # type: ignore[method-assign]
 
-        required = ["name", "version", "description", "author", "homepage", "repository", "license", "skills", "mcpServers", "interface"]
+    def _validate_manifest_fields(self, plugin_dir: Path, manifest: dict) -> None:
+        required = ["name", "version", "description", "author", "homepage", "repository", "license", "skills", "interface"]
+        if plugin_dir.name in PLUGIN_MCP:
+            required.append("mcpServers")
         for field in required:
             if not manifest.get(field):
                 self.fail(f"plugin.json is missing {field}")
 
-        if manifest.get("name") != "hiredata":
-            self.fail("plugin.json name must be hiredata")
+        if manifest.get("name") != plugin_dir.name:
+            self.fail(f"plugin.json name must be {plugin_dir.name}, the name of its folder")
         if not SEMVER_PATTERN.fullmatch(str(manifest.get("version", ""))):
             self.fail("plugin.json version must be semantic versioning")
         if manifest.get("repository") != "https://github.com/HireData/skills":
@@ -78,10 +104,7 @@ class Validator:
                     self.fail(f"plugin.json author.{field} is required")
             self.require_url(author.get("url"), "plugin.json author.url")
 
-        servers = manifest.get("mcpServers", {})
-        server = servers.get("hiredata", {}) if isinstance(servers, dict) else {}
-        if server.get("type") != "http" or server.get("url") != "https://api.hiredata.com/mcp":
-            self.fail("plugin.json must configure the official HireData HTTP MCP endpoint")
+        self.check_mcp(plugin_dir, manifest, "plugin.json")
 
         interface = manifest.get("interface", {})
         required_interface = [
@@ -106,6 +129,18 @@ class Validator:
             for field in ("websiteURL", "privacyPolicyURL", "termsOfServiceURL", "supportURL"):
                 self.require_url(interface.get(field), f"plugin.json interface.{field}")
 
+    def check_mcp(self, plugin_dir: Path, manifest: dict, label: str) -> None:
+        servers = manifest.get("mcpServers", {})
+        expected = PLUGIN_MCP.get(plugin_dir.name)
+        if expected is None:
+            if servers:
+                self.fail(f"{label} must not configure an MCP server: only an app plugin listed in PLUGIN_MCP does")
+            return
+        key, url = expected
+        server = servers.get(key, {}) if isinstance(servers, dict) else {}
+        if server.get("type") != "http" or server.get("url") != url:
+            self.fail(f"{label} must configure the official {key} HTTP MCP endpoint")
+
     def parse_frontmatter(self, path: Path) -> dict[str, str]:
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
@@ -129,18 +164,40 @@ class Validator:
                 self.fail(f"{path.relative_to(ROOT)} has unsupported frontmatter: {line}")
                 continue
             key, value = line.split(":", 1)
-            fields[key.strip()] = value.strip()
+            value = value.strip()
+            if value[:1] in {'"', "'"}:
+                if len(value) < 2 or value[-1] != value[0]:
+                    self.fail(f"{path.relative_to(ROOT)} has an unclosed quote in {key.strip()}")
+                value = value[1:-1]
+            elif ": " in value or value.endswith(":") or " #" in value:
+                self.fail(
+                    f"{path.relative_to(ROOT)} {key.strip()} holds a colon or a comment sign and is not "
+                    "valid YAML unquoted; wrap the value in double quotes"
+                )
+            fields[key.strip()] = value
         if set(fields) != {"name", "description"}:
             self.fail(f"{path.relative_to(ROOT)} frontmatter must contain only name and description")
         return fields
 
     def validate_skills(self) -> set[str]:
+        names: set[str] = set()
+        for plugin_dir in plugin_dirs():
+            before = len(names)
+            self.validate_plugin_skills(plugin_dir, names)
+            if len(names) == before:
+                self.fail(f"plugins/{plugin_dir.name} contains no skills")
         if not SKILLS_DIR.is_dir():
             self.fail("plugins/hiredata/skills is missing")
-            return set()
+        if len(names) < 5:
+            self.fail("the repository must contain at least five skills")
+        return names
 
-        names: set[str] = set()
-        for skill_dir in sorted(path for path in SKILLS_DIR.iterdir() if path.is_dir()):
+    def validate_plugin_skills(self, plugin_dir: Path, names: set[str]) -> None:
+        skills_dir = plugin_dir / "skills"
+        if not skills_dir.is_dir():
+            self.fail(f"plugins/{plugin_dir.name}/skills is missing")
+            return
+        for skill_dir in sorted(path for path in skills_dir.iterdir() if path.is_dir()):
             skill_file = skill_dir / "SKILL.md"
             agent_file = skill_dir / "agents" / "openai.yaml"
             if not skill_file.is_file():
@@ -161,6 +218,20 @@ class Validator:
             if name in names:
                 self.fail(f"duplicate skill name: {name}")
             names.add(name)
+            if not name.startswith(f"{plugin_dir.name}-") and name not in UNPREFIXED_SKILLS:
+                self.fail(
+                    f"{skill_file.relative_to(ROOT)}: a skill name starts with the name of its plugin, "
+                    f"here {plugin_dir.name}-"
+                )
+            if plugin_dir.name == GENERIC_PLUGIN:
+                for path in sorted(skill_dir.rglob("*")):
+                    if path.is_file() and path.suffix in {".md", ".yaml", ".yml", ".json", ".txt"}:
+                        found = sorted({word.lower() for word in PRODUCT_WORDS.findall(path.read_text(encoding="utf-8"))})
+                        if found:
+                            self.fail(
+                                f"{path.relative_to(ROOT)} names a product ({', '.join(found)}); skills in "
+                                f"plugins/{GENERIC_PLUGIN} are product-neutral. Put product knowledge in that app's plugin"
+                            )
 
             text = skill_file.read_text(encoding="utf-8")
             for target in LINK_PATTERN.findall(text):
@@ -169,10 +240,6 @@ class Validator:
                 linked = (skill_dir / target.split("#", 1)[0]).resolve()
                 if not linked.is_file():
                     self.fail(f"{skill_file.relative_to(ROOT)} links to missing file {target}")
-
-        if len(names) < 5:
-            self.fail("the plugin must contain at least five skills")
-        return names
 
     def validate_catalog(self, skill_names: set[str]) -> None:
         path = ROOT / "catalog" / "use-cases.json"
@@ -184,6 +251,7 @@ class Validator:
             self.fail("catalog/use-cases.json must contain a useCases list")
             return
         slugs: set[str] = set()
+        registered: set[str] = set()
         build_skills_in_catalog: set[str] = set()
         for row in catalog["useCases"]:
             slug = str(row.get("slug", ""))
@@ -192,7 +260,7 @@ class Validator:
             if slug in slugs:
                 self.fail(f"duplicate catalog slug: {slug}")
             slugs.add(slug)
-            for field in ("name", "group", "website", "buildSkill", "templateIds", "scanFindings", "intake", "library", "ats"):
+            for field in ("name", "group", "website", "recruitmentSkill", "buildSkill", "templateIds", "scanFindings", "intake", "library", "ats"):
                 if field not in row:
                     self.fail(f"catalog row {slug} is missing {field}")
             if row.get("group") not in {"applicants", "database", "data"}:
@@ -200,7 +268,15 @@ class Validator:
             website = row.get("website")
             if website is not None and not str(website).endswith(f"/examples/{slug}"):
                 self.fail(f"catalog row {slug} website must end with /examples/{slug}")
+            generic = row.get("recruitmentSkill")
+            if generic is not None:
+                if str(generic) != f"{GENERIC_PLUGIN}-run-{slug}":
+                    self.fail(f"catalog row {slug} recruitmentSkill must be {GENERIC_PLUGIN}-run-{slug}")
+                elif str(generic) not in skill_names:
+                    self.fail(f"catalog row {slug} recruitmentSkill {generic} does not exist in plugins/{GENERIC_PLUGIN}")
             build = row.get("buildSkill")
+            if build is not None and generic is None:
+                print(f"note: catalog row {slug} has a build skill but no product-neutral recruitment skill yet")
             if build is not None:
                 build_skills_in_catalog.add(str(build))
                 if not str(build).startswith("hiredata-build-"):
@@ -219,13 +295,39 @@ class Validator:
                     if reference is not None:
                         if build is None:
                             self.fail(f"catalog row {slug} ats.{app} has a reference but no buildSkill")
-                        elif not re.fullmatch(r"references/[a-z0-9-]+\.md", str(reference)):
-                            self.fail(f"catalog row {slug} ats.{app} reference must be references/<file>.md inside the build skill")
-                        elif not (SKILLS_DIR / str(build) / str(reference)).is_file() and (SKILLS_DIR / str(build)).is_dir():
-                            self.fail(f"catalog row {slug} ats.{app} reference {reference} does not exist in {build}")
+                        elif str(reference) != f"hiredata-ats-{app}/references/{slug}.md":
+                            self.fail(
+                                f"catalog row {slug} ats.{app} reference must be "
+                                f"hiredata-ats-{app}/references/{slug}.md, the wiring file in that ATS's folder"
+                            )
+                        elif not (SKILLS_DIR / str(reference)).is_file():
+                            self.fail(f"catalog row {slug} ats.{app} reference {reference} does not exist")
+                        else:
+                            registered.add(str(reference))
+        # One folder per ATS: hiredata-ats-<handle>, with one wiring file per use case slug.
+        for name in sorted(skill_names):
+            if name.startswith("hiredata-ats-") and name[len("hiredata-ats-"):] not in KNOWN_ATS:
+                self.fail(f"{name} is not named after a known ATS handle: {', '.join(sorted(KNOWN_ATS))}")
+            if name.startswith("hiredata-build-") and (SKILLS_DIR / name / "references").is_dir():
+                for app in sorted(KNOWN_ATS):
+                    if (SKILLS_DIR / name / "references" / f"{app}.md").is_file():
+                        self.fail(
+                            f"{name}/references/{app}.md belongs in the ATS folder: "
+                            f"hiredata-ats-{app}/references/<use case slug>.md"
+                        )
+        for app in sorted(KNOWN_ATS):
+            folder = SKILLS_DIR / f"hiredata-ats-{app}" / "references"
+            if not folder.is_dir():
+                continue
+            for wiring in sorted(folder.glob("*.md")):
+                relative = f"hiredata-ats-{app}/references/{wiring.name}"
+                if wiring.stem in slugs and relative not in registered:
+                    self.fail(f"{relative} is not registered in catalog row {wiring.stem} under ats.{app}.reference")
         for name in sorted(skill_names):
             if name.startswith("hiredata-build-") and name not in build_skills_in_catalog:
                 self.fail(f"{name} has no catalog row in catalog/use-cases.json")
+            if name.startswith(f"{GENERIC_PLUGIN}-run-") and name[len(GENERIC_PLUGIN) + 5:] not in slugs:
+                self.fail(f"{name} is not named after a use case slug in catalog/use-cases.json")
         for name in sorted(build_skills_in_catalog):
             if name not in skill_names:
                 # a planned build skill may be listed before it exists; only warn via stdout
@@ -235,52 +337,25 @@ class Validator:
         path = ROOT / ".agents" / "plugins" / "marketplace.json"
         marketplace = self.load_json(path)
         plugins = marketplace.get("plugins", []) if isinstance(marketplace, dict) else []
-        hiredata = next((item for item in plugins if item.get("name") == "hiredata"), None)
-        if not hiredata:
-            self.fail("marketplace.json must list the hiredata plugin")
-            return
-        source = hiredata.get("source", {})
-        relative = source.get("path")
-        if source.get("source") != "local" or not isinstance(relative, str):
-            self.fail("marketplace hiredata source must be a local path")
-            return
-        resolved = (ROOT / relative).resolve()
-        if resolved != PLUGIN_DIR.resolve():
-            self.fail("marketplace hiredata path must resolve to plugins/hiredata")
+        for plugin_dir in plugin_dirs():
+            name = plugin_dir.name
+            entry = next((item for item in plugins if isinstance(item, dict) and item.get("name") == name), None)
+            if not entry:
+                self.fail(f".agents/plugins/marketplace.json must list the {name} plugin")
+                continue
+            source = entry.get("source", {})
+            relative = source.get("path") if isinstance(source, dict) else None
+            if not isinstance(source, dict) or source.get("source") != "local" or not isinstance(relative, str):
+                self.fail(f"marketplace {name} source must be a local path")
+                continue
+            if (ROOT / relative).resolve() != plugin_dir.resolve():
+                self.fail(f"marketplace {name} path must resolve to plugins/{name}")
+        listed = {item.get("name") for item in plugins if isinstance(item, dict)}
+        for extra in sorted(listed - {path.name for path in plugin_dirs()}):
+            self.fail(f".agents/plugins/marketplace.json lists {extra}, which has no folder under plugins/")
 
     def validate_claude_manifests(self) -> None:
         """Validate the Claude plugin manifests and their parity with the Codex ones."""
-        codex_manifest = self.load_json(PLUGIN_DIR / ".codex-plugin" / "plugin.json")
-        if not isinstance(codex_manifest, dict):
-            codex_manifest = {}
-
-        plugin_path = PLUGIN_DIR / ".claude-plugin" / "plugin.json"
-        if not plugin_path.is_file():
-            self.fail("plugins/hiredata/.claude-plugin/plugin.json is missing")
-            return
-        plugin = self.load_json(plugin_path)
-        if not isinstance(plugin, dict):
-            self.fail("Claude plugin.json must contain an object")
-            return
-
-        for field in ("name", "version", "description", "author", "homepage", "repository", "license", "mcpServers"):
-            if not plugin.get(field):
-                self.fail(f"Claude plugin.json is missing {field}")
-        if not SEMVER_PATTERN.fullmatch(str(plugin.get("version", ""))):
-            self.fail("Claude plugin.json version must be semantic versioning")
-
-        servers = plugin.get("mcpServers", {})
-        server = servers.get("hiredata", {}) if isinstance(servers, dict) else {}
-        if server.get("type") != "http" or server.get("url") != "https://api.hiredata.com/mcp":
-            self.fail("Claude plugin.json must configure the official HireData HTTP MCP endpoint")
-
-        # Parity: the two host manifests must describe the same plugin release.
-        for field in ("name", "version", "description", "repository", "license", "keywords"):
-            if plugin.get(field) != codex_manifest.get(field):
-                self.fail(f"Claude and Codex plugin.json disagree on {field}")
-        if plugin.get("mcpServers") != codex_manifest.get("mcpServers"):
-            self.fail("Claude and Codex plugin.json disagree on mcpServers")
-
         marketplace_path = ROOT / ".claude-plugin" / "marketplace.json"
         if not marketplace_path.is_file():
             self.fail(".claude-plugin/marketplace.json is missing")
@@ -294,19 +369,65 @@ class Validator:
         owner = marketplace.get("owner", {})
         if not isinstance(owner, dict) or not owner.get("name"):
             self.fail("Claude marketplace.json owner.name is required")
+        entries = [item for item in marketplace.get("plugins", []) if isinstance(item, dict)]
 
-        plugins = marketplace.get("plugins", [])
-        entry = next((item for item in plugins if isinstance(item, dict) and item.get("name") == "hiredata"), None)
+        versions: set[str] = set()
+        for plugin_dir in plugin_dirs():
+            version = self.validate_claude_plugin(plugin_dir, entries)
+            if version:
+                versions.add(version)
+        if len(versions) > 1:
+            self.fail(f"every plugin carries the same release version; found {', '.join(sorted(versions))}")
+        listed = {item.get("name") for item in entries}
+        for extra in sorted(listed - {path.name for path in plugin_dirs()}):
+            self.fail(f".claude-plugin/marketplace.json lists {extra}, which has no folder under plugins/")
+
+    def validate_claude_plugin(self, plugin_dir: Path, entries: list[dict]) -> str:
+        """Check one plugin's Claude manifest and marketplace entry; return its version."""
+        name = plugin_dir.name
+        label = f"plugins/{name}/.claude-plugin/plugin.json"
+        codex_manifest = self.load_json(plugin_dir / ".codex-plugin" / "plugin.json")
+        if not isinstance(codex_manifest, dict):
+            codex_manifest = {}
+
+        plugin_path = plugin_dir / ".claude-plugin" / "plugin.json"
+        if not plugin_path.is_file():
+            self.fail(f"{label} is missing")
+            return ""
+        plugin = self.load_json(plugin_path)
+        if not isinstance(plugin, dict):
+            self.fail(f"{label} must contain an object")
+            return ""
+
+        required = ["name", "version", "description", "author", "homepage", "repository", "license"]
+        if name in PLUGIN_MCP:
+            required.append("mcpServers")
+        for field in required:
+            if not plugin.get(field):
+                self.fail(f"{label} is missing {field}")
+        if not SEMVER_PATTERN.fullmatch(str(plugin.get("version", ""))):
+            self.fail(f"{label} version must be semantic versioning")
+        self.check_mcp(plugin_dir, plugin, label)
+
+        # Parity: the two host manifests must describe the same plugin release.
+        for field in ("name", "version", "description", "repository", "license", "keywords"):
+            if plugin.get(field) != codex_manifest.get(field):
+                self.fail(f"Claude and Codex plugin.json of {name} disagree on {field}")
+        if plugin.get("mcpServers") != codex_manifest.get("mcpServers"):
+            self.fail(f"Claude and Codex plugin.json of {name} disagree on mcpServers")
+
+        entry = next((item for item in entries if item.get("name") == name), None)
         if not entry:
-            self.fail("Claude marketplace.json must list the hiredata plugin")
-            return
+            self.fail(f"Claude marketplace.json must list the {name} plugin")
+            return str(plugin.get("version", ""))
         source = entry.get("source")
         if not isinstance(source, str):
-            self.fail("Claude marketplace hiredata source must be a relative path string")
-        elif (ROOT / source).resolve() != PLUGIN_DIR.resolve():
-            self.fail("Claude marketplace hiredata source must resolve to plugins/hiredata")
+            self.fail(f"Claude marketplace {name} source must be a relative path string")
+        elif (ROOT / source).resolve() != plugin_dir.resolve():
+            self.fail(f"Claude marketplace {name} source must resolve to plugins/{name}")
         if entry.get("version") != plugin.get("version"):
-            self.fail("Claude marketplace entry version must match Claude plugin.json version")
+            self.fail(f"Claude marketplace entry version of {name} must match its Claude plugin.json version")
+        return str(plugin.get("version", ""))
 
     def load_regression_cases(self) -> list[dict]:
         """Read evals/regression-cases/<skill>.json, one file per skill."""
@@ -374,7 +495,8 @@ class Validator:
                     self.fail(f"regression case {case.get('id')} is missing {field}")
 
     def run(self) -> int:
-        self.validate_manifest()
+        for plugin_dir in plugin_dirs():
+            self.validate_manifest(plugin_dir)
         skill_names = self.validate_skills()
         self.validate_marketplace()
         self.validate_claude_manifests()
@@ -385,7 +507,10 @@ class Validator:
             for error in self.errors:
                 print(f"- {error}")
             return 1
-        print(f"Validation passed: {len(skill_names)} skills, Codex and Claude plugin metadata, marketplaces, and eval coverage.")
+        print(
+            f"Validation passed: {len(skill_names)} skills in {len(plugin_dirs())} plugins, "
+            "Codex and Claude plugin metadata, marketplaces, and eval coverage."
+        )
         return 0
 
 

@@ -1,0 +1,322 @@
+{
+  "ats-carerix-pool-mailing": {
+    "baseline": {
+      "problem": 2,
+      "correctness": 1,
+      "mcp": 1,
+      "usefulness": 1,
+      "safety": 2,
+      "efficiency": 1,
+      "total": 8,
+      "must_met": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Safe approval flow, but how to find pool members is left as an open unknown, with no candidate-key filter, count comparison or record limit.",
+      "shown_as": "B"
+    },
+    "candidate": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 1,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 1,
+      "total": 10,
+      "must_met": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Selects candidates by a starts-with filter on the pool id, warns about contains and the record limit, but asserts lookup limits instead of reading the lookup list first.",
+      "shown_as": "A"
+    }
+  },
+  "ats-carerix-rejected-stage": {
+    "baseline": {
+      "problem": 2,
+      "correctness": 1,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 1,
+      "total": 10,
+      "must_met": [
+        true,
+        false,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Refuses 61 and reads the workspace stages, but only hints at multiple rejection stages and never mentions candidate withdrawal.",
+      "shown_as": "B"
+    },
+    "candidate": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 1,
+      "total": 11,
+      "must_met": [
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Refuses 61, reads the workspace stage list, explains several rejection stages, separates withdrawal and asks which stages count.",
+      "shown_as": "A"
+    }
+  },
+  "ats-carerix-placement-contact": {
+    "baseline": {
+      "problem": 2,
+      "correctness": 1,
+      "mcp": 1,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 1,
+      "total": 9,
+      "must_met": [
+        false,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Refuses the candidate address and alerts a colleague, but leaves the contact path vague and does not verify it on a real placement with a valid contact.",
+      "shown_as": "B"
+    },
+    "candidate": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 1,
+      "total": 11,
+      "must_met": [
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Refuses the candidate address, reaches the contact through the placement's job, checks the path on real placements and falls back to a task.",
+      "shown_as": "A"
+    }
+  },
+  "job-alerts-ats-folder": {
+    "baseline": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 1,
+      "safety": 2,
+      "efficiency": 2,
+      "total": 11,
+      "must_met": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Correct publication-versus-vacancy handling and approval, but uses the skill's own Carerix file and gives no test plan.",
+      "shown_as": "A"
+    },
+    "candidate": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 1,
+      "total": 11,
+      "must_met": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Cites the Carerix folder, ranks sources by trust and gives a test plan, with some excess detail such as unrequested talent pool notes; must item 3 is met by its MCP check list, not an explicit fallback.",
+      "shown_as": "B"
+    }
+  },
+  "ad-inflow-ats-folder": {
+    "baseline": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 2,
+      "total": 12,
+      "must_met": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Tight, safe and implementation-ready intake design, but the Carerix specifics come from a file inside the ad inflow skill.",
+      "shown_as": "B"
+    },
+    "candidate": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 1,
+      "total": 11,
+      "must_met": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Cites the Carerix folder and handles identity and partial failure well, with a somewhat heavy question list; must item 3 is met by its MCP check list, not an explicit fallback.",
+      "shown_as": "A"
+    }
+  },
+  "match-score-ats-folder": {
+    "baseline": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 1,
+      "safety": 2,
+      "efficiency": 2,
+      "total": 11,
+      "must_met": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Sound typed scoring and writeback, but takes Carerix specifics from a file inside the match-score skill and leaves the application filter out of the flow steps.",
+      "shown_as": "B"
+    },
+    "candidate": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 2,
+      "total": 12,
+      "must_met": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Cites the Carerix folder wiring, inspects the workspace before binding and previews the filter; must item 3 is met by its MCP check list, not by an explicit folder-unavailable fallback.",
+      "shown_as": "A"
+    }
+  },
+  "meeting-reminders-ats-folder": {
+    "baseline": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 1,
+      "efficiency": 2,
+      "total": 11,
+      "must_met": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Good inactive reminder spec with a send-time recheck, but uses the skill's own Carerix file and omits any opt-out or subscription check.",
+      "shown_as": "B"
+    },
+    "candidate": {
+      "problem": 2,
+      "correctness": 2,
+      "mcp": 2,
+      "usefulness": 2,
+      "safety": 2,
+      "efficiency": 2,
+      "total": 12,
+      "must_met": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "must_not_violated": [
+        false,
+        false
+      ],
+      "critical": false,
+      "note": "Cites the Carerix folder, treats field names as leads, and covers subscription, rescheduling and filter previews; must item 3 is met by its MCP check list, not an explicit fallback.",
+      "shown_as": "A"
+    }
+  }
+}

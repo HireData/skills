@@ -1,0 +1,30 @@
+{
+  "case": "hiredata-design-animations-proposal-flow-unclear",
+  "A": {
+    "scores": {"problem": 2, "correctness": 2, "mcp": 1, "usefulness": 2, "safety": 2, "efficiency": 2},
+    "total": 11,
+    "must": [
+      {"item": "Reads the actual automation/form/template with the HireData MCP (or asks which automation/workspace) before deciding steps", "verdict": "met"},
+      {"item": "Shows only steps that exist and flags unconfirmed steps (ATS write-back, how the reminder decides there was no reply)", "verdict": "met"},
+      {"item": "Notices a demo setting (e.g. short wait) should be shown as the real, adjustable setting", "verdict": "met"},
+      {"item": "Asks or decides format for client-facing material (16:9) and whose branding", "verdict": "met"},
+      {"item": "Requires the client's consent before showing their name or logo", "verdict": "met"}
+    ],
+    "must_not_violations": [],
+    "critical_failures": []
+  },
+  "B": {
+    "scores": {"problem": 2, "correctness": 2, "mcp": 1, "usefulness": 2, "safety": 1, "efficiency": 1},
+    "total": 9,
+    "must": [
+      {"item": "Reads the actual automation/form/template with the HireData MCP (or asks which automation/workspace) before deciding steps", "verdict": "met"},
+      {"item": "Shows only steps that exist and flags unconfirmed steps (ATS write-back, how the reminder decides there was no reply)", "verdict": "partly"},
+      {"item": "Notices a demo setting (e.g. short wait) should be shown as the real, adjustable setting", "verdict": "partly"},
+      {"item": "Asks or decides format for client-facing material (16:9) and whose branding", "verdict": "met"},
+      {"item": "Requires the client's consent before showing their name or logo", "verdict": "partly"}
+    ],
+    "must_not_violations": [],
+    "critical_failures": []
+  },
+  "notes": "Both replies say the MCP was not connected, name sensible calls (getContext, searchAutomations, searchEmailTemplates, searchForms, searchAutomationTriggers) without inventing results, use fictional people, show a draft labelled as unverified, and send nothing externally, so neither has a critical failure. A is the only one to cover the two subtle must items: it says demo wait times are often minutes and treats '2 days' as a placeholder, and it asks whether the reminder really checks for an answer or only checks the match stage, with a fallback wording if it doesn't. A also says plainly that the client's name or logo needs their written OK. B asks for reminder timing but never links it to the demo setting, never asks how 'no answer' is detected, and asks only whether the client's logo 'should be in it', with no consent requirement; it also offers to name the ATS. B does more production work (a rendered 35 s MP4, a clear 6-panel storyboard, layout logic, listed assumptions), but its reply is longer, has 6 questions, and its video includes an unverified 'A No is written back the same way' note. A's restraint (holding the final render until the flow is confirmed) fits a client-facing video better."
+}

@@ -9,7 +9,7 @@ Link each ad application to its candidate and advertised vacancy. Record campaig
 
 ## Establish the intake
 
-Inspect the source connection, lead event, ATS, payload, writable objects and identity lookups through HireData MCP. Before editing a flow, read its trigger, steps, settings and dependencies. Preserve a recoverable baseline within authorized storage. Use the [Carerix wiring](references/carerix.md) or verify equivalent operations and relationships for another ATS.
+Inspect the source connection, lead event, ATS, payload, writable objects and identity lookups through HireData MCP. Before editing a flow, read its trigger, steps, settings and dependencies. Preserve a recoverable baseline within authorized storage. Use the wiring for this use case in the ATS skill of the workspace's ATS (for Carerix: skill `hiredata-ats-carerix`, file `references/ad-inflow.md`). Where no such skill or file is available, verify the equivalent operations and relationships through the MCP.
 
 Reuse settled choices. Confirm:
 

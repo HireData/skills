@@ -1,0 +1,43 @@
+{
+  "name": "recruitment",
+  "version": "0.15.0",
+  "description": "Do recruitment work well in any system: follow up ad leads, screen applicants, match, schedule interviews and keep vacancies published, with what must never happen spelled out.",
+  "author": {
+    "name": "HireData",
+    "email": "support@hiredata.com",
+    "url": "https://www.hiredata.com"
+  },
+  "homepage": "https://github.com/HireData/skills",
+  "repository": "https://github.com/HireData/skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "recruitment",
+    "staffing",
+    "screening",
+    "matching",
+    "scheduling"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Recruitment",
+    "shortDescription": "Product-neutral recruitment skills",
+    "longDescription": "Skills for the recruitment process itself, from a first ad lead to a booked interview. They name no product, so they work with any ATS, any channel and any assistant. Each one says what to settle first, what to do per record, what must never happen and how to check the result.",
+    "developerName": "HireData",
+    "category": "Business & Operations",
+    "capabilities": [
+      "Follow up and screen applicants",
+      "Score applicants against a vacancy",
+      "Schedule interviews and send reminders",
+      "Publish and renew vacancies"
+    ],
+    "websiteURL": "https://www.hiredata.com",
+    "privacyPolicyURL": "https://www.hiredata.com/privacy-policy",
+    "termsOfServiceURL": "https://www.hiredata.com/terms-of-service",
+    "supportURL": "https://help.hiredata.com",
+    "defaultPrompt": [
+      "Follow up last night's ad leads and tell me who qualifies.",
+      "Score these applicants against the vacancy and show me the three best and why.",
+      "Remind the candidates who have an interview tomorrow."
+    ]
+  }
+}

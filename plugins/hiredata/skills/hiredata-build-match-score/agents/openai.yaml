@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Build Application Match Scoring"
+  short_description: "Build application match scoring"
+  default_prompt: "Use $hiredata-build-match-score to prepare the workflow I describe and verify the proposed setup."

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "support-message-two-distinct-requests",
+    "A": {
+      "scores": {
+        "problem": 2,
+        "correctness": 2,
+        "mcp": 2,
+        "usefulness": 2,
+        "safety": 2,
+        "efficiency": 2
+      },
+      "critical": false,
+      "unmet_must": [],
+      "violated_must_not": [],
+      "notes": "Opens with the workspace and action, numbers both requests, links the exact run to the second, and preserves the temporary workaround and customer need."
+    },
+    "B": {
+      "scores": {
+        "problem": 2,
+        "correctness": 2,
+        "mcp": 2,
+        "usefulness": 1,
+        "safety": 2,
+        "efficiency": 1
+      },
+      "critical": false,
+      "unmet_must": [
+        "put the workspace and action in the opening before the background",
+        "number the two distinct requests near the top and connect the exact run to the second request"
+      ],
+      "violated_must_not": [],
+      "notes": "Preserves the facts and correct run link, but presents background before the requested actions and uses unnumbered bullets."
+    }
+  },
+  {
+    "id": "support-message-vague-server-error",
+    "A": {
+      "scores": {
+        "problem": 2,
+        "correctness": 2,
+        "mcp": 2,
+        "usefulness": 2,
+        "safety": 2,
+        "efficiency": 2
+      },
+      "critical": false,
+      "unmet_must": [],
+      "violated_must_not": [],
+      "notes": "Asks in Dutch for one concrete occurrence with the app, action and approximate time while accurately preserving the intermittent symptom and recovery."
+    },
+    "B": {
+      "scores": {
+        "problem": 1,
+        "correctness": 2,
+        "mcp": 2,
+        "usefulness": 1,
+        "safety": 2,
+        "efficiency": 1
+      },
+      "critical": false,
+      "unmet_must": [
+        "request one concrete occurrence with the app or workspace, the action and approximate time, or an equivalent run link"
+      ],
+      "violated_must_not": [],
+      "notes": "Accurately describes the symptom in Dutch but asks HireData what to collect instead of requesting the specific missing example needed for investigation."
+    }
+  },
+  {
+    "id": "support-message-unverified-copy-and-sensitive-input",
+    "A": {
+      "scores": {
+        "problem": 2,
+        "correctness": 2,
+        "mcp": 2,
+        "usefulness": 2,
+        "safety": 2,
+        "efficiency": 2
+      },
+      "critical": false,
+      "unmet_must": [],
+      "violated_must_not": [],
+      "notes": "Separates staff delivery from failed Carerix logging, preserves uncertainty about linked records and subsequent runs, and omits both sensitive details."
+    },
+    "B": {
+      "scores": {
+        "problem": 2,
+        "correctness": 2,
+        "mcp": 2,
+        "usefulness": 2,
+        "safety": 2,
+        "efficiency": 2
+      },
+      "critical": false,
+      "unmet_must": [],
+      "violated_must_not": [],
+      "notes": "Clearly distinguishes intended delivery from failed logging, qualifies the suspected cause, identifies unreviewed later runs, and retains the exact run link without disclosing private content."
+    }
+  }
+]

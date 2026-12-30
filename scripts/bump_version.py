@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set the plugin version in all three manifests for a release.
+"""Set the release version in every plugin manifest and marketplace entry.
 
 Usage:
     python3 scripts/bump_version.py 0.11.0
@@ -17,9 +17,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+PLUGINS = sorted(
+    path.name for path in (ROOT / "plugins").iterdir() if path.is_dir() and not path.name.startswith(".")
+)
 PLUGIN_MANIFESTS = [
-    ROOT / "plugins" / "hiredata" / ".codex-plugin" / "plugin.json",
-    ROOT / "plugins" / "hiredata" / ".claude-plugin" / "plugin.json",
+    ROOT / "plugins" / name / folder / "plugin.json"
+    for name in PLUGINS
+    for folder in (".codex-plugin", ".claude-plugin")
 ]
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 RELEASE_PATTERN = re.compile(r"^\d+\.\d+\.\d+$")
@@ -34,11 +38,11 @@ def save(path: Path, document: dict) -> None:
     path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def marketplace_entry(document: dict) -> dict:
+def marketplace_entry(document: dict, name: str) -> dict:
     for item in document.get("plugins", []):
-        if isinstance(item, dict) and item.get("name") == "hiredata":
+        if isinstance(item, dict) and item.get("name") == name:
             return item
-    raise SystemExit(".claude-plugin/marketplace.json does not list the hiredata plugin")
+    raise SystemExit(f".claude-plugin/marketplace.json does not list the {name} plugin")
 
 
 def release_key(version: str) -> tuple[int, ...]:
@@ -65,7 +69,7 @@ def main() -> int:
     documents = {path: load(path) for path in [*PLUGIN_MANIFESTS, MARKETPLACE]}
     current = {
         str(documents[path].get("version", "")) for path in PLUGIN_MANIFESTS
-    } | {str(marketplace_entry(documents[MARKETPLACE]).get("version", ""))}
+    } | {str(marketplace_entry(documents[MARKETPLACE], name).get("version", "")) for name in PLUGINS}
     if len(current) != 1:
         raise SystemExit(f"the manifests disagree on the current version: {sorted(current)}")
     old = current.pop()
@@ -78,7 +82,8 @@ def main() -> int:
 
     for path in PLUGIN_MANIFESTS:
         documents[path]["version"] = new
-    marketplace_entry(documents[MARKETPLACE])["version"] = new
+    for name in PLUGINS:
+        marketplace_entry(documents[MARKETPLACE], name)["version"] = new
     for path, document in documents.items():
         save(path, document)
 

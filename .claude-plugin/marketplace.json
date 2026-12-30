@@ -6,15 +6,37 @@
     "url": "https://www.hiredata.com"
   },
   "metadata": {
-    "description": "Recruitment automation and issue-reporting skills for HireData, backed by its official MCP server.",
+    "description": "Recruitment skills for any system, plus app skills for HireData backed by its official MCP server.",
     "version": "0.5.0"
   },
   "plugins": [
     {
+      "name": "recruitment",
+      "source": "./plugins/recruitment",
+      "description": "Do recruitment work well in any system: follow up ad leads, screen applicants, match, schedule interviews and keep vacancies published, with what must never happen spelled out.",
+      "version": "0.15.0",
+      "author": {
+        "name": "HireData",
+        "email": "support@hiredata.com",
+        "url": "https://www.hiredata.com"
+      },
+      "homepage": "https://github.com/HireData/skills",
+      "repository": "https://github.com/HireData/skills",
+      "license": "Apache-2.0",
+      "category": "business",
+      "keywords": [
+        "recruitment",
+        "staffing",
+        "screening",
+        "matching",
+        "scheduling"
+      ]
+    },
+    {
       "name": "hiredata",
       "source": "./plugins/hiredata",
       "description": "Plan and build recruitment automations and draft actionable HireData issue reports using HireData skills and its official MCP server.",
-      "version": "0.12.0",
+      "version": "0.15.0",
       "author": {
         "name": "HireData",
         "email": "support@hiredata.com",

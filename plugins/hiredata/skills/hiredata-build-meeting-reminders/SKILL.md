@@ -9,7 +9,7 @@ Start with a booked appointment. The reminder goes to its linked candidate at th
 
 ## Agree what the candidate should receive
 
-Use the workspace-scoped HireData MCP to inspect the appointment source, existing booking confirmations, and other reminders for the same audience. Open the applicable ATS wiring reference. [Carerix wiring](references/carerix.md)
+Use the workspace-scoped HireData MCP to inspect the appointment source, existing booking confirmations, and other reminders for the same audience. Open the wiring for this use case in the ATS skill of the workspace's ATS (for Carerix: skill `hiredata-ats-carerix`, file `references/meeting-reminders.md`). Where no such skill or file is available, verify the appointment object, its start time, type and candidate relation through the MCP.
 
 Reuse the customer's wording and settled choices. Resolve only the decisions that change the reminder.
 

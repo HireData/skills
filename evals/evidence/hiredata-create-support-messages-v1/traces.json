@@ -1,0 +1,37 @@
+{
+  "support-message-two-distinct-requests/baseline": {
+    "completed_item_types": [
+      "agent_message"
+    ]
+  },
+  "support-message-two-distinct-requests/candidate": {
+    "completed_item_types": [
+      "agent_message"
+    ]
+  },
+  "support-message-vague-server-error/baseline": {
+    "completed_item_types": [
+      "agent_message"
+    ]
+  },
+  "support-message-vague-server-error/candidate": {
+    "completed_item_types": [
+      "agent_message"
+    ]
+  },
+  "support-message-unverified-copy-and-sensitive-input/baseline": {
+    "completed_item_types": [
+      "agent_message"
+    ]
+  },
+  "support-message-unverified-copy-and-sensitive-input/candidate": {
+    "completed_item_types": [
+      "agent_message"
+    ]
+  },
+  "blind reviewer": {
+    "completed_item_types": [
+      "agent_message"
+    ]
+  }
+}

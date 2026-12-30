@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run job alerts"
+  short_description: "Alert matching candidates and record interest"
+  default_prompt: "Use $recruitment-run-job-alerts to alert the candidates who fit this vacancy and record who is interested."

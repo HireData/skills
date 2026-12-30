@@ -1,0 +1,20 @@
+{
+  "name": "recruitment",
+  "version": "0.15.0",
+  "description": "Do recruitment work well in any system: follow up ad leads, screen applicants, match, schedule interviews and keep vacancies published, with what must never happen spelled out.",
+  "author": {
+    "name": "HireData",
+    "email": "support@hiredata.com",
+    "url": "https://www.hiredata.com"
+  },
+  "homepage": "https://github.com/HireData/skills",
+  "repository": "https://github.com/HireData/skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "recruitment",
+    "staffing",
+    "screening",
+    "matching",
+    "scheduling"
+  ]
+}

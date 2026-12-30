@@ -9,7 +9,7 @@ Start from a new vacancy or a qualifying match. Each offer must resolve to one c
 
 ## Agree on the alert
 
-Inspect the destination through HireData MCP. Use the [Carerix wiring](references/carerix.md) or verify equivalent events, relationships and writes for another ATS. Read the existing trigger, limits, linked resources and editability. Preserve a baseline before editing.
+Inspect the destination through HireData MCP. Use the wiring for this use case in the ATS skill of the workspace's ATS (for Carerix: skill `hiredata-ats-carerix`, file `references/job-alerts.md`). Where no such skill or file is available, verify the equivalent events, relationships and writes through the MCP. Read the existing trigger, limits, linked resources and editability. Preserve a baseline before editing.
 
 Use saved choices first. Ask only questions that change the draft.
 

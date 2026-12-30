@@ -18,6 +18,8 @@ Link the anonymized outputs, tool traces, and reviewer notes. Explain any regres
 
 ## Checklist
 
+Tick each item, or leave it unticked and add `Not applicable: <reason>` on its line.
+
 - [ ] Connected to an observed problem, user story, or recurring task.
 - [ ] Uses the HireData MCP as the source of truth where available.
 - [ ] Contains no customer data, credentials, or confidential information.
