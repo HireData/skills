@@ -1,0 +1,4 @@
+interface:
+  display_name: "HireData Build Candidate CV Proposals"
+  short_description: "Build candidate CV proposals"
+  default_prompt: "Use $hiredata-build-client-cv-proposal to prepare the workflow I describe and verify the proposed setup."
